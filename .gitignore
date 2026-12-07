@@ -66,6 +66,19 @@ yarn-error.log
 # testing
 /coverage
 
+# Environment files (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# Local planning notes (kept on this PC only)
+PLAN.md
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
 # Yarn
 .yarn/*
 !.yarn/patches
