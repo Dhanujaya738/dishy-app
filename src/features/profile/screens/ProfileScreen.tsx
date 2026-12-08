@@ -59,7 +59,6 @@ export function ProfileScreen() {
               onValueChange={toggleTheme}
               accessibilityLabel="Dark mode"
               trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.surface}
               testID="profile-dark-mode"
             />
           }
