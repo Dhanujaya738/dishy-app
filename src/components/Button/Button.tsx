@@ -64,7 +64,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={styles.spinner.color} />
+        <ActivityIndicator size={26} color={styles.spinner.color} />
       ) : (
         <View style={styles.content}>
           {icon ? <Icon name={icon} size={18} color={textColor} /> : null}
