@@ -36,6 +36,12 @@ const textPairs: Array<[keyof ColorTokens, keyof ColorTokens]> = [
   ['error', 'background'],
   ['error', 'surface'],
   ['success', 'background'],
+  // Banners: message text on tinted backgrounds.
+  ['text', 'primarySoft'],
+  ['text', 'successSoft'],
+  ['text', 'errorSoft'],
+  ['error', 'errorSoft'],
+  ['success', 'successSoft'],
 ];
 
 describe.each([

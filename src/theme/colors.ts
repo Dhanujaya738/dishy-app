@@ -32,6 +32,7 @@ export type ColorTokens = {
   onAccent: string;
 
   success: string;
+  successSoft: string;
   error: string;
   errorSoft: string;
 
@@ -61,7 +62,8 @@ export const lightColors: ColorTokens = {
   accent: '#F2A541',
   onAccent: '#2A1B12',
 
-  success: '#2E7D4F',
+  success: '#2A7349',
+  successSoft: '#E3F3E8',
   error: '#B42318',
   errorSoft: '#FDE4E1',
 
@@ -90,6 +92,7 @@ export const darkColors: ColorTokens = {
   onAccent: '#1F0E07',
 
   success: '#6FCF97',
+  successSoft: '#17301F',
   error: '#FF8A80',
   errorSoft: '#3D1A17',
 
