@@ -1,5 +1,12 @@
 import React from 'react';
-import { ScrollView, StatusBar, StyleSheet, View, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { layout, spacing, useTheme, useThemedStyles, type ColorTokens } from '@/theme';
@@ -13,6 +20,11 @@ type ScreenProps = {
   /** Which edges keep clear of notches and the home indicator. Tabs usually skip 'bottom'. */
   edges?: Edge[];
   contentStyle?: ViewStyle;
+  /**
+   * Push content up when the keyboard opens. Needed for forms: the app is
+   * edge-to-edge, so Android no longer resizes the window by itself.
+   */
+  keyboardAvoiding?: boolean;
   testID?: string;
 };
 
@@ -26,26 +38,36 @@ export function Screen({
   padded = true,
   edges = ['top', 'left', 'right'],
   contentStyle,
+  keyboardAvoiding = false,
   testID,
 }: ScreenProps) {
   const { isDark } = useTheme();
   const styles = useThemedStyles(createStyles);
   const inner = [padded && styles.padded, contentStyle];
 
+  const body = scrollable ? (
+    <ScrollView
+      contentContainerStyle={[styles.scrollContent, inner]}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      showsVerticalScrollIndicator={false}
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[styles.fill, inner]}>{children}</View>
+  );
+
   return (
     <SafeAreaView edges={edges} style={styles.root} testID={testID}>
       {/* Apps are edge-to-edge, so the screen background shows behind the status bar. */}
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      {scrollable ? (
-        <ScrollView
-          contentContainerStyle={[styles.scrollContent, inner]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {children}
-        </ScrollView>
+      {keyboardAvoiding ? (
+        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+          {body}
+        </KeyboardAvoidingView>
       ) : (
-        <View style={[styles.fill, inner]}>{children}</View>
+        body
       )}
     </SafeAreaView>
   );
