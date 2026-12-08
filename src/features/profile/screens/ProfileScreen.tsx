@@ -59,6 +59,8 @@ export function ProfileScreen() {
               onValueChange={toggleTheme}
               accessibilityLabel="Dark mode"
               trackColor={{ false: colors.border, true: colors.primary }}
+              // Set explicitly: Android's default knob uses the system accent colour.
+              thumbColor={isDark ? colors.text : colors.surface}
               testID="profile-dark-mode"
             />
           }
