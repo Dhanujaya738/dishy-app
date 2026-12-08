@@ -1,6 +1,8 @@
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
+    // zod v4 uses `export * as core from ...`, which the RN preset doesn't compile.
+    '@babel/plugin-transform-export-namespace-from',
     [
       'module-resolver',
       {
