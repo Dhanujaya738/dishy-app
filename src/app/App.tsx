@@ -1,12 +1,13 @@
 import React from 'react';
 
+import { RootNavigator } from '@/navigation/RootNavigator';
+
 import { AppProviders } from './providers/AppProviders';
-import { StyleGuideScreen } from './StyleGuideScreen';
 
 function App() {
   return (
     <AppProviders>
-      <StyleGuideScreen />
+      <RootNavigator />
     </AppProviders>
   );
 }
