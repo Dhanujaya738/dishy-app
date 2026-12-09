@@ -11,6 +11,7 @@ export const StorageKeys = {
   USER: 'auth.user',
   THEME: 'settings.theme',
   FAVOURITES: 'favourites',
+  RECIPE_OF_THE_DAY: 'recipes.recipeOfTheDay',
 } as const;
 
 export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];
