@@ -42,6 +42,8 @@ export type ColorTokens = {
   overlay: string;
   /** Transparent dark circle behind icons that sit on photos. */
   scrim: string;
+  /** Darker scrim behind text on photos: white text stays above 4.5:1 even on a white photo. */
+  scrimStrong: string;
   onScrim: string;
 };
 
@@ -71,6 +73,7 @@ export const lightColors: ColorTokens = {
   skeletonHighlight: '#F9F1E9',
   overlay: 'rgba(20, 12, 8, 0.45)',
   scrim: 'rgba(20, 12, 8, 0.55)',
+  scrimStrong: 'rgba(20, 12, 8, 0.72)',
   onScrim: '#FFFFFF',
 };
 
@@ -100,5 +103,6 @@ export const darkColors: ColorTokens = {
   skeletonHighlight: '#3A2E25',
   overlay: 'rgba(0, 0, 0, 0.6)',
   scrim: 'rgba(0, 0, 0, 0.55)',
+  scrimStrong: 'rgba(0, 0, 0, 0.72)',
   onScrim: '#FFFFFF',
 };
