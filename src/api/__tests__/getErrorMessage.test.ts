@@ -1,5 +1,5 @@
 import { API_ERRORS } from '../constants';
-import { getErrorMessage, isAuthError, type ApiError } from '../getErrorMessage';
+import { getErrorMessage, isAuthError, isNetworkError, type ApiError } from '../getErrorMessage';
 
 describe('getErrorMessage', () => {
   test.each<[string, ApiError, string]>([
@@ -38,5 +38,14 @@ describe('isAuthError', () => {
   test('is false for network and server problems', () => {
     expect(isAuthError({ status: 'FETCH_ERROR', error: 'offline' })).toBe(false);
     expect(isAuthError({ status: 500, data: {} })).toBe(false);
+  });
+});
+
+describe('isNetworkError', () => {
+  it('is true only when the server could not be reached', () => {
+    expect(isNetworkError({ status: 'FETCH_ERROR', error: 'Network request failed' })).toBe(true);
+    expect(isNetworkError({ status: 'TIMEOUT_ERROR', error: 'Aborted' })).toBe(false);
+    expect(isNetworkError({ status: 500, data: null })).toBe(false);
+    expect(isNetworkError(undefined)).toBe(false);
   });
 });

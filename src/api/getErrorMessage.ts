@@ -27,6 +27,11 @@ export function getErrorStatus(error: ApiError): number | undefined {
     : undefined;
 }
 
+/** True when the phone couldn't reach the server at all (offline, DNS, airplane mode). */
+export function isNetworkError(error: ApiError): boolean {
+  return isFetchBaseQueryError(error) && error.status === 'FETCH_ERROR';
+}
+
 /** True when the server rejected our credentials or token. */
 export function isAuthError(error: ApiError): boolean {
   const status = getErrorStatus(error);
