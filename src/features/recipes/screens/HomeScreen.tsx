@@ -1,61 +1,236 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import {
+  FlatList,
+  Keyboard,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type ListRenderItem,
+} from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { Icon } from '@/components/Icon';
+import { Avatar } from '@/components/Avatar';
+import { EmptyState } from '@/components/EmptyState';
+import { ErrorState } from '@/components/ErrorState';
 import { Screen } from '@/components/Screen';
+import { SearchBar } from '@/components/SearchBar';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+import type { HomeScreenProps } from '@/navigation/types';
+import { layout, spacing, useTheme } from '@/theme';
 
+import {
+  useGetCategoriesQuery,
+  useGetRecipesByCategoryQuery,
+  useSearchRecipesQuery,
+} from '../api/recipes.api';
+import { CategoryChips } from '../components/CategoryChips';
+import { RecipeCard, RecipeCardSkeleton } from '../components/RecipeCard';
+import { RecipeOfTheDayCard, RecipeOfTheDaySkeleton } from '../components/RecipeOfTheDayCard';
+import { DEFAULT_CATEGORY, GRID_COLUMNS, RECIPES_TEXT } from '../constants';
+import { useRecipeOfTheDay } from '../hooks/useRecipeOfTheDay';
+import type { RecipeSummary } from '../types';
 import { getGreeting } from '../utils/getGreeting';
 
-/** Home tab. The recipe feed from TheMealDB is added on top of this greeting. */
-export function HomeScreen() {
+const GRID_GAP = spacing.md;
+const SKELETON_CARDS = 6;
+
+export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   const { user } = useAuth();
-  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+
+  const columns = width >= layout.tabletMinWidth ? GRID_COLUMNS.tablet : GRID_COLUMNS.phone;
+  const cardWidth = Math.floor(
+    (width - layout.screenGutter * 2 - GRID_GAP * (columns - 1)) / columns,
+  );
+
+  const [category, setCategory] = useState(DEFAULT_CATEGORY);
+  const [searchText, setSearchText] = useState('');
+  // The search that actually ran. Typing alone doesn't search; the keyboard's search key does.
+  const [query, setQuery] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+
+  const categories = useGetCategoriesQuery();
+  const byCategory = useGetRecipesByCategoryQuery(category, { skip: query !== '' });
+  const search = useSearchRecipesQuery(query, { skip: query === '' });
+  const list = query ? search : byCategory;
+  // currentData is undefined while a *new* category or search loads, so the
+  // skeleton shows instead of the old list.
+  const recipes = list.currentData;
+  const hero = useRecipeOfTheDay();
+
+  const openRecipe = useCallback(
+    (recipe: { id: string }) => navigation.navigate('RecipeDetail', { recipeId: recipe.id }),
+    [navigation],
+  );
+
+  const runSearch = (text: string) => {
+    Keyboard.dismiss();
+    setQuery(text.trim());
+  };
+
+  const clearSearch = () => {
+    setSearchText('');
+    setQuery('');
+  };
+
+  const selectCategory = (name: string) => {
+    clearSearch();
+    setCategory(name);
+  };
+
+  const refresh = async () => {
+    setRefreshing(true);
+    await Promise.allSettled([
+      list.refetch(),
+      categories.refetch(),
+      // Only retry the hero if it failed: refetching it would pick a new recipe of the day.
+      hero.recipe ? Promise.resolve() : hero.refetch(),
+    ]);
+    setRefreshing(false);
+  };
+
+  const renderItem: ListRenderItem<RecipeSummary> = ({ item }) => (
+    <RecipeCard recipe={item} width={cardWidth} onPress={openRecipe} />
+  );
+
+  const sectionTitle = query
+    ? recipes
+      ? RECIPES_TEXT.resultsFor(query, recipes.length)
+      : null
+    : RECIPES_TEXT.popularIn(category);
+
+  const header = (
+    <View style={styles.header}>
+      <View style={styles.greetingRow}>
+        <View style={styles.greetingText}>
+          <AppText color="textMuted">{getGreeting()},</AppText>
+          <AppText variant="display" accessibilityRole="header" numberOfLines={1}>
+            {user?.firstName ?? 'friend'}
+          </AppText>
+          <AppText color="textMuted">{RECIPES_TEXT.homeQuestion}</AppText>
+        </View>
+        {user ? (
+          <Pressable
+            onPress={() => navigation.navigate('ProfileTab')}
+            accessibilityRole="button"
+            accessibilityLabel="Open your profile"
+            hitSlop={8}
+          >
+            <Avatar name={`${user.firstName} ${user.lastName}`} imageUrl={user.image} size={52} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      <SearchBar
+        value={searchText}
+        onChangeText={setSearchText}
+        onSubmit={runSearch}
+        onClear={clearSearch}
+        testID="home-search"
+      />
+
+      {query ? null : hero.isLoading ? (
+        <RecipeOfTheDaySkeleton />
+      ) : hero.recipe ? (
+        <RecipeOfTheDayCard recipe={hero.recipe} onPress={openRecipe} />
+      ) : null}
+
+      {categories.isError ? null : (
+        <CategoryChips
+          categories={categories.data}
+          selected={query ? null : category}
+          onSelect={selectCategory}
+        />
+      )}
+
+      {sectionTitle ? (
+        <AppText variant="heading" accessibilityRole="header" testID="home-section-title">
+          {sectionTitle}
+        </AppText>
+      ) : null}
+    </View>
+  );
+
+  const emptyContent = () => {
+    if (list.isError) {
+      return <ErrorState error={list.error} onRetry={list.refetch} testID="home-error" />;
+    }
+    if (!recipes) {
+      return (
+        <View style={styles.skeletonGrid}>
+          {Array.from({ length: SKELETON_CARDS }, (_, index) => (
+            <RecipeCardSkeleton key={index} width={cardWidth} />
+          ))}
+        </View>
+      );
+    }
+    if (query) {
+      return (
+        <EmptyState
+          icon="search"
+          title={RECIPES_TEXT.noResultsTitle}
+          message={RECIPES_TEXT.noResultsMessage(query)}
+          actionLabel={RECIPES_TEXT.clearSearch}
+          actionIcon="x"
+          onAction={clearSearch}
+          testID="home-no-results"
+        />
+      );
+    }
+    return (
+      <EmptyState
+        icon="inbox"
+        title={RECIPES_TEXT.emptyCategoryTitle}
+        message={RECIPES_TEXT.emptyCategoryMessage}
+      />
+    );
+  };
 
   return (
-    <Screen scrollable contentStyle={styles.content}>
-      <View style={styles.greeting}>
-        <AppText color="textMuted">{getGreeting()},</AppText>
-        <AppText variant="display" accessibilityRole="header">
-          {user?.firstName ?? 'friend'}
-        </AppText>
-        <AppText color="textMuted">What are we cooking today?</AppText>
-      </View>
-
-      <View style={styles.card}>
-        <View style={styles.cardIcon}>
-          <Icon name="book-open" size={24} color="primary" />
-        </View>
-        <AppText variant="heading">Recipes are on the way</AppText>
-        <AppText color="textMuted" align="center">
-          Hundreds of dishes from around the world will show up here.
-        </AppText>
-      </View>
+    <Screen padded={false}>
+      <FlatList
+        // Changing the column count needs a fresh list (React Native rule).
+        key={`grid-${columns}`}
+        data={recipes ?? []}
+        keyExtractor={item => item.id}
+        renderItem={renderItem}
+        numColumns={columns}
+        columnWrapperStyle={styles.row}
+        ListHeaderComponent={header}
+        ListEmptyComponent={emptyContent()}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={6}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+            progressBackgroundColor={colors.surface}
+          />
+        }
+        testID="home-list"
+      />
     </Screen>
   );
 }
 
-const createStyles = (colors: ColorTokens) =>
-  StyleSheet.create({
-    content: { gap: spacing.xl },
-    greeting: { gap: spacing.xxs },
-    card: {
-      alignItems: 'center',
-      gap: spacing.sm,
-      padding: spacing.xl,
-      borderRadius: radius.lg,
-      backgroundColor: colors.surface,
-      ...shadows.card,
-    },
-    cardIcon: {
-      width: 56,
-      height: 56,
-      borderRadius: radius.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primarySoft,
-      marginBottom: spacing.xs,
-    },
-  });
+const styles = StyleSheet.create({
+  content: {
+    paddingHorizontal: layout.screenGutter,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: GRID_GAP,
+  },
+  header: { gap: spacing.lg, marginBottom: spacing.xs },
+  greetingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  greetingText: { flex: 1, gap: spacing.xxs },
+  row: { gap: GRID_GAP },
+  skeletonGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
+});
