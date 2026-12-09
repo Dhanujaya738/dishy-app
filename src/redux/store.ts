@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import createSagaMiddleware from 'redux-saga';
 
 import { dummyJsonApi } from '@/api/dummyJsonApi';
+import { mealDbApi } from '@/api/mealDbApi';
 
 import { rootReducer } from './rootReducer';
 import { rootSaga } from './rootSaga';
@@ -18,7 +19,7 @@ export function createAppStore(preloadedState?: Partial<RootState>) {
     reducer: rootReducer,
     preloadedState,
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware().concat(dummyJsonApi.middleware, sagaMiddleware),
+      getDefaultMiddleware().concat(dummyJsonApi.middleware, mealDbApi.middleware, sagaMiddleware),
   });
   sagaMiddleware.run(rootSaga);
   return store;
