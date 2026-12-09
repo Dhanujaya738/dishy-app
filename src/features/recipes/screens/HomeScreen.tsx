@@ -1,4 +1,5 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
+import { useScrollToTop } from '@react-navigation/native';
 import {
   FlatList,
   Keyboard,
@@ -45,6 +46,10 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   const cardWidth = Math.floor(
     (width - layout.screenGutter * 2 - GRID_GAP * (columns - 1)) / columns,
   );
+
+  // Tapping the Home tab while already on Home scrolls back to the top.
+  const listRef = useRef<FlatList<RecipeSummary>>(null);
+  useScrollToTop(listRef);
 
   const [category, setCategory] = useState(DEFAULT_CATEGORY);
   const [searchText, setSearchText] = useState('');
@@ -192,6 +197,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   return (
     <Screen padded={false}>
       <FlatList
+        ref={listRef}
         // Changing the column count needs a fresh list (React Native rule).
         key={`grid-${columns}`}
         data={recipes ?? []}
