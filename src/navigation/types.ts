@@ -14,6 +14,8 @@ export type AuthStackParamList = {
 
 export type HomeStackParamList = {
   Home: undefined;
+  /** Only the id travels: the screen loads the recipe itself (deep-link friendly). */
+  RecipeDetail: { recipeId: string };
 };
 
 export type MainTabParamList = {

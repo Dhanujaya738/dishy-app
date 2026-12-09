@@ -1,0 +1,291 @@
+import React, { useCallback, useRef, useState } from 'react';
+import { Animated, Linking, StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
+import { ErrorState } from '@/components/ErrorState';
+import { IconButton } from '@/components/IconButton';
+import { Screen } from '@/components/Screen';
+import { Skeleton } from '@/components/Skeleton';
+import { SmartImage } from '@/components/SmartImage';
+import { Tag } from '@/components/Tag';
+import type { HomeScreenProps } from '@/navigation/types';
+import { layout, radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+
+import { useGetRecipeQuery } from '../api/recipes.api';
+import { IngredientRow } from '../components/IngredientRow';
+import { StepItem } from '../components/StepItem';
+import { RECIPES_TEXT } from '../constants';
+import type { Recipe } from '../types';
+
+/** Photo height: a bit taller on tablets, never more than 45% of the screen. */
+function useHeroHeight() {
+  const { width, height } = useWindowDimensions();
+  return Math.round(Math.min(width * 0.85, height * 0.45));
+}
+
+/**
+ * Only the recipe id comes in through navigation; the screen loads the rest
+ * itself. That keeps deep links simple: `dishy://recipe/52772` is enough.
+ */
+export function RecipeDetailScreen({ navigation, route }: HomeScreenProps<'RecipeDetail'>) {
+  const { recipeId } = route.params;
+  const { currentData: recipe, error, isError, isFetching, refetch } = useGetRecipeQuery(recipeId);
+
+  const goBack = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('Home');
+    }
+  }, [navigation]);
+
+  if (isError) {
+    return (
+      <Screen>
+        <BackButton onPress={goBack} floating={false} />
+        <View style={styles.centre}>
+          <ErrorState error={error} onRetry={refetch} testID="recipe-error" />
+        </View>
+      </Screen>
+    );
+  }
+
+  if (recipe === undefined || (isFetching && recipe === null)) {
+    return <RecipeDetailSkeleton onBack={goBack} />;
+  }
+
+  if (recipe === null) {
+    return (
+      <Screen>
+        <BackButton onPress={goBack} floating={false} />
+        <View style={styles.centre}>
+          <EmptyState
+            icon="book"
+            title={RECIPES_TEXT.notFoundTitle}
+            message={RECIPES_TEXT.notFoundMessage}
+            actionLabel={RECIPES_TEXT.backToHome}
+            actionIcon="home"
+            onAction={() => navigation.navigate('Home')}
+            testID="recipe-not-found"
+          />
+        </View>
+      </Screen>
+    );
+  }
+
+  return <RecipeContent recipe={recipe} onBack={goBack} />;
+}
+
+function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void }) {
+  const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
+  const heroHeight = useHeroHeight();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
+
+  const toggleIngredient = useCallback((index: number) => {
+    setChecked(previous => {
+      const next = new Set(previous);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      return next;
+    });
+  }, []);
+
+  // Parallax: the photo scrolls at half speed and stretches when pulled down.
+  const imageTranslate = scrollY.interpolate({
+    inputRange: [-heroHeight, 0, heroHeight],
+    outputRange: [-heroHeight / 2, 0, heroHeight / 2],
+    extrapolateRight: 'clamp',
+  });
+  const imageScale = scrollY.interpolate({
+    inputRange: [-heroHeight, 0],
+    outputRange: [2, 1],
+    extrapolate: 'clamp',
+  });
+
+  const tags = [recipe.category, recipe.area, ...recipe.tags].filter(
+    (tag, index, all): tag is string => Boolean(tag) && all.indexOf(tag) === index,
+  );
+
+  return (
+    <View style={styles.root}>
+      {/* White status bar icons on top of the photo. */}
+      <StatusBar barStyle="light-content" />
+      <Animated.ScrollView
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: true,
+        })}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
+        testID="recipe-scroll"
+      >
+        <Animated.View
+          style={{
+            height: heroHeight,
+            transform: [{ translateY: imageTranslate }, { scale: imageScale }],
+          }}
+        >
+          <SmartImage uri={recipe.imageUrl} style={styles.fill} fallbackIconSize={48} />
+        </Animated.View>
+
+        <View style={styles.sheet}>
+          <View style={styles.titleBlock}>
+            <AppText variant="display" accessibilityRole="header" testID="recipe-title">
+              {recipe.name}
+            </AppText>
+            {tags.length > 0 ? (
+              <View style={styles.tags}>
+                {tags.map(tag => (
+                  <Tag key={tag} label={tag} />
+                ))}
+              </View>
+            ) : null}
+            <AppText color="textMuted" testID="recipe-summary">
+              {RECIPES_TEXT.summary(recipe.ingredients.length, recipe.steps.length)}
+            </AppText>
+          </View>
+
+          {recipe.youtubeUrl ? (
+            <Button
+              title={RECIPES_TEXT.watchVideo}
+              icon="youtube"
+              variant="secondary"
+              onPress={() => {
+                if (recipe.youtubeUrl) {
+                  Linking.openURL(recipe.youtubeUrl).catch(() => undefined);
+                }
+              }}
+              accessibilityHint="Opens the cooking video on YouTube"
+              testID="recipe-video"
+            />
+          ) : null}
+
+          {recipe.ingredients.length > 0 ? (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <AppText variant="title" accessibilityRole="header">
+                  {RECIPES_TEXT.ingredients}
+                </AppText>
+                <AppText variant="caption" color="textMuted">
+                  {RECIPES_TEXT.ingredientsHint}
+                </AppText>
+              </View>
+              <View style={styles.card}>
+                {recipe.ingredients.map((ingredient, index) => (
+                  <IngredientRow
+                    key={`${ingredient.name}-${index}`}
+                    ingredient={ingredient}
+                    checked={checked.has(index)}
+                    onToggle={() => toggleIngredient(index)}
+                  />
+                ))}
+              </View>
+            </View>
+          ) : null}
+
+          {recipe.steps.length > 0 ? (
+            <View style={styles.section}>
+              <AppText variant="title" accessibilityRole="header">
+                {RECIPES_TEXT.steps}
+              </AppText>
+              <View style={styles.steps}>
+                {recipe.steps.map((step, index) => (
+                  <StepItem key={index} number={index + 1} text={step} />
+                ))}
+              </View>
+            </View>
+          ) : null}
+        </View>
+      </Animated.ScrollView>
+
+      <BackButton onPress={onBack} topInset={insets.top} />
+    </View>
+  );
+}
+
+function RecipeDetailSkeleton({ onBack }: { onBack: () => void }) {
+  const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
+  const heroHeight = useHeroHeight();
+
+  return (
+    <View
+      style={styles.root}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading recipe"
+      testID="recipe-loading"
+    >
+      <StatusBar barStyle="light-content" />
+      <Skeleton height={heroHeight} radius={0} />
+      <View style={styles.sheet}>
+        <Skeleton width="80%" height={32} />
+        <Skeleton width="50%" height={20} />
+        <Skeleton height={120} radius={radius.lg} />
+        <Skeleton height={120} radius={radius.lg} />
+      </View>
+      <BackButton onPress={onBack} topInset={insets.top} />
+    </View>
+  );
+}
+
+type BackButtonProps = {
+  onPress: () => void;
+  /** Floats over the photo in a dark circle so it's visible on any image. */
+  floating?: boolean;
+  topInset?: number;
+};
+
+function BackButton({ onPress, floating = true, topInset = 0 }: BackButtonProps) {
+  return (
+    <View style={floating ? [styles.floating, { top: topInset + spacing.sm }] : styles.inline}>
+      <IconButton
+        icon="arrow-left"
+        variant={floating ? 'scrim' : 'plain'}
+        accessibilityLabel="Back"
+        onPress={onPress}
+        testID="recipe-back"
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  centre: { flex: 1, justifyContent: 'center' },
+  floating: { position: 'absolute', left: layout.screenGutter - spacing.xs },
+  inline: { marginLeft: -spacing.sm },
+});
+
+const createStyles = (colors: ColorTokens) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.background },
+    fill: { width: '100%', height: '100%' },
+    // The content sheet slides up over the bottom of the photo.
+    sheet: {
+      marginTop: -radius.xl,
+      paddingTop: spacing.xl,
+      paddingHorizontal: layout.screenGutter,
+      gap: spacing.xl,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+      backgroundColor: colors.background,
+    },
+    titleBlock: { gap: spacing.md },
+    tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    section: { gap: spacing.md },
+    sectionHeader: { gap: spacing.xxs },
+    card: {
+      paddingVertical: spacing.xs,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+    },
+    steps: { gap: spacing.lg },
+  });
