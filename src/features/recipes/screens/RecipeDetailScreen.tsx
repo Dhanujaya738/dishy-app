@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Linking, StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { SmartImage } from '@/components/SmartImage';
 import { Tag } from '@/components/Tag';
 import type { HomeScreenProps } from '@/navigation/types';
-import { layout, radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+import { layout, radius, spacing, useTheme, useThemedStyles, type ColorTokens } from '@/theme';
 
 import { useGetRecipeQuery } from '../api/recipes.api';
 import { IngredientRow } from '../components/IngredientRow';
@@ -82,8 +82,13 @@ export function RecipeDetailScreen({ navigation, route }: HomeScreenProps<'Recip
 function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void }) {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
+  const { isDark } = useTheme();
   const heroHeight = useHeroHeight();
   const scrollY = useRef(new Animated.Value(0)).current;
+  // Once the photo has scrolled away, the status bar gets a solid background
+  // and theme-coloured icons, so the clock never sits on top of text.
+  const photoGoneAt = heroHeight - insets.top - radius.xl;
+  const [photoGone, setPhotoGone] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
 
   const toggleIngredient = useCallback((index: number) => {
@@ -110,14 +115,25 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
     extrapolate: 'clamp',
   });
 
+  useEffect(() => {
+    const id = scrollY.addListener(({ value }) => setPhotoGone(value >= photoGoneAt));
+    return () => scrollY.removeListener(id);
+  }, [scrollY, photoGoneAt]);
+
+  const statusBarBackground = scrollY.interpolate({
+    inputRange: [photoGoneAt - 40, photoGoneAt],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+
   const tags = [recipe.category, recipe.area, ...recipe.tags].filter(
     (tag, index, all): tag is string => Boolean(tag) && all.indexOf(tag) === index,
   );
 
   return (
     <View style={styles.root}>
-      {/* White status bar icons on top of the photo. */}
-      <StatusBar barStyle="light-content" />
+      {/* White icons over the photo; theme icons once the photo is gone. */}
+      <StatusBar barStyle={photoGone && !isDark ? 'dark-content' : 'light-content'} />
       <Animated.ScrollView
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: true,
@@ -206,6 +222,10 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
         </View>
       </Animated.ScrollView>
 
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.statusBarBackground, { height: insets.top, opacity: statusBarBackground }]}
+      />
       <BackButton onPress={onBack} topInset={insets.top} />
     </View>
   );
@@ -267,6 +287,13 @@ const styles = StyleSheet.create({
 const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
+    statusBarBackground: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: colors.background,
+    },
     fill: { width: '100%', height: '100%' },
     // The content sheet slides up over the bottom of the photo.
     sheet: {
