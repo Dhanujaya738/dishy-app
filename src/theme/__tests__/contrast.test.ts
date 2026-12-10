@@ -42,6 +42,9 @@ const textPairs: Array<[keyof ColorTokens, keyof ColorTokens]> = [
   ['text', 'errorSoft'],
   ['error', 'errorSoft'],
   ['success', 'successSoft'],
+  // Snackbar message and its Undo action.
+  ['onInverseSurface', 'inverseSurface'],
+  ['inversePrimary', 'inverseSurface'],
 ];
 
 describe.each([

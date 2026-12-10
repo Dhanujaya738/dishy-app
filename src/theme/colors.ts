@@ -45,6 +45,12 @@ export type ColorTokens = {
   /** Darker scrim behind text on photos: white text stays above 4.5:1 even on a white photo. */
   scrimStrong: string;
   onScrim: string;
+
+  /** Snackbar: the opposite of the page colours, so it stands out in both themes. */
+  inverseSurface: string;
+  onInverseSurface: string;
+  /** Action text (e.g. Undo) on inverseSurface. */
+  inversePrimary: string;
 };
 
 export const lightColors: ColorTokens = {
@@ -75,6 +81,10 @@ export const lightColors: ColorTokens = {
   scrim: 'rgba(20, 12, 8, 0.55)',
   scrimStrong: 'rgba(20, 12, 8, 0.72)',
   onScrim: '#FFFFFF',
+
+  inverseSurface: '#2A1B12',
+  onInverseSurface: '#FFF8F2',
+  inversePrimary: '#FF8A65',
 };
 
 export const darkColors: ColorTokens = {
@@ -105,4 +115,8 @@ export const darkColors: ColorTokens = {
   scrim: 'rgba(0, 0, 0, 0.55)',
   scrimStrong: 'rgba(0, 0, 0, 0.72)',
   onScrim: '#FFFFFF',
+
+  inverseSurface: '#F8EEE5',
+  onInverseSurface: '#2A1B12',
+  inversePrimary: '#B93A1F',
 };
