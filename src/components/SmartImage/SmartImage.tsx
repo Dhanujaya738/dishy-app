@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
-import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useState } from 'react';
+import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Icon } from '@/components/Icon';
 import { useThemedStyles, type ColorTokens } from '@/theme';
@@ -20,7 +21,10 @@ type SmartImageProps = {
  */
 export function SmartImage({ uri, style, fallbackIconSize = 28, testID }: SmartImageProps) {
   const styles = useThemedStyles(createStyles);
-  const opacity = useRef(new Animated.Value(0)).current;
+  // Reanimated, like the rest of the app's motion: the old Animated API's fade
+  // was not always drawn inside Reanimated layout animations (blank photos).
+  const opacity = useSharedValue(0);
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
   const [failed, setFailed] = useState(false);
 
   const showFallback = !uri || failed;
@@ -35,15 +39,17 @@ export function SmartImage({ uri, style, fallbackIconSize = 28, testID }: SmartI
       {showFallback ? (
         <Icon name="image" size={fallbackIconSize} color="textMuted" />
       ) : (
-        <Animated.Image
-          source={{ uri }}
-          resizeMode="cover"
-          style={[StyleSheet.absoluteFill, { opacity }]}
-          onLoad={() =>
-            Animated.timing(opacity, { toValue: 1, duration: 200, useNativeDriver: true }).start()
-          }
-          onError={() => setFailed(true)}
-        />
+        <Animated.View style={[StyleSheet.absoluteFill, fadeStyle]}>
+          <Image
+            source={{ uri }}
+            resizeMode="cover"
+            style={StyleSheet.absoluteFill}
+            onLoad={() => {
+              opacity.value = withTiming(1, { duration: 200 });
+            }}
+            onError={() => setFailed(true)}
+          />
+        </Animated.View>
       )}
     </View>
   );
