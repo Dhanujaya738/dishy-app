@@ -1,51 +1,91 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useCallback, useRef } from 'react';
+import { StyleSheet, View, type FlatList } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { useScrollToTop } from '@react-navigation/native';
 
 import { AppText } from '@/components/AppText';
-import { Icon } from '@/components/Icon';
+import { EmptyState } from '@/components/EmptyState';
 import { Screen } from '@/components/Screen';
-import { radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+import type { RecipeSummary } from '@/features/recipes/types';
+import type { FavouritesScreenProps } from '@/navigation/types';
+import { useAppSelector } from '@/redux/hooks';
+import { layout, spacing } from '@/theme';
 
-/** Favourites tab. Shows the empty state until saving recipes is built. */
-export function FavouritesScreen() {
-  const styles = useThemedStyles(createStyles);
+import { FavouriteRow } from '../components/FavouriteRow';
+import { FAVOURITES_TEXT } from '../constants';
+import { selectFavourites } from '../redux/favouritesSelectors';
+
+/**
+ * Saved recipes, newest first. Works offline: everything shown here comes
+ * from the phone. Removing a row animates the others into place, and Undo
+ * puts it back.
+ */
+export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourites'>) {
+  const favourites = useAppSelector(selectFavourites);
+  const listRef = useRef<FlatList<RecipeSummary>>(null);
+  useScrollToTop(listRef);
+
+  const openRecipe = useCallback(
+    (recipe: RecipeSummary) => navigation.navigate('RecipeDetail', { recipeId: recipe.id }),
+    [navigation],
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: RecipeSummary }) => (
+      <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)}>
+        <FavouriteRow recipe={item} onPress={openRecipe} />
+      </Animated.View>
+    ),
+    [openRecipe],
+  );
 
   return (
-    <Screen>
-      <AppText variant="title" accessibilityRole="header">
-        Favourites
-      </AppText>
-      <View style={styles.empty}>
-        <View style={styles.iconCircle}>
-          <Icon name="heart" size={32} color="primary" />
-        </View>
-        <AppText variant="heading" align="center">
-          No favourites yet
-        </AppText>
-        <AppText color="textMuted" align="center">
-          Tap the heart on any recipe to keep it here for later.
-        </AppText>
-      </View>
+    <Screen padded={false}>
+      <Animated.FlatList
+        ref={listRef}
+        data={favourites}
+        keyExtractor={item => item.id}
+        renderItem={renderItem}
+        itemLayoutAnimation={LinearTransition.duration(200)}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <AppText variant="title" accessibilityRole="header">
+              {FAVOURITES_TEXT.title}
+            </AppText>
+            {favourites.length > 0 ? (
+              <AppText color="textMuted" testID="favourites-count">
+                {FAVOURITES_TEXT.count(favourites.length)}
+              </AppText>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          <EmptyState
+            icon="heart"
+            title={FAVOURITES_TEXT.emptyTitle}
+            message={FAVOURITES_TEXT.emptyMessage}
+            actionLabel={FAVOURITES_TEXT.browse}
+            actionIcon="search"
+            onAction={() => navigation.navigate('HomeTab', { screen: 'Home' })}
+            testID="favourites-empty"
+          />
+        }
+        contentContainerStyle={[styles.content, favourites.length === 0 && styles.emptyContent]}
+        showsVerticalScrollIndicator={false}
+        testID="favourites-list"
+      />
     </Screen>
   );
 }
 
-const createStyles = (colors: ColorTokens) =>
-  StyleSheet.create({
-    empty: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: spacing.sm,
-      paddingHorizontal: spacing.xl,
-    },
-    iconCircle: {
-      width: 80,
-      height: 80,
-      borderRadius: radius.pill,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primarySoft,
-      marginBottom: spacing.sm,
-    },
-  });
+const styles = StyleSheet.create({
+  content: {
+    paddingHorizontal: layout.screenGutter,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
+  },
+  // Lets the empty state sit in the middle of the screen.
+  emptyContent: { flexGrow: 1 },
+  header: { gap: spacing.xxs, marginBottom: spacing.sm },
+});

@@ -12,15 +12,19 @@ export type AuthStackParamList = {
   SignUp: undefined;
 };
 
-export type HomeStackParamList = {
-  Home: undefined;
+/** Recipe details open inside whichever tab you came from, so Back returns there. */
+export type RecipeStackParamList = {
   /** Only the id travels: the screen loads the recipe itself (deep-link friendly). */
   RecipeDetail: { recipeId: string };
 };
 
+export type HomeStackParamList = { Home: undefined } & RecipeStackParamList;
+
+export type FavouritesStackParamList = { Favourites: undefined } & RecipeStackParamList;
+
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
-  FavouritesTab: undefined;
+  FavouritesTab: NavigatorScreenParams<FavouritesStackParamList>;
   ProfileTab: undefined;
 };
 
@@ -37,6 +41,17 @@ export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScr
 
 export type HomeScreenProps<T extends keyof HomeStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<HomeStackParamList, T>,
+  BottomTabScreenProps<MainTabParamList>
+>;
+
+export type FavouritesScreenProps<T extends keyof FavouritesStackParamList> = CompositeScreenProps<
+  NativeStackScreenProps<FavouritesStackParamList, T>,
+  BottomTabScreenProps<MainTabParamList>
+>;
+
+/** Works in both the Home and the Favourites stack. */
+export type RecipeDetailScreenProps = CompositeScreenProps<
+  NativeStackScreenProps<RecipeStackParamList, 'RecipeDetail'>,
   BottomTabScreenProps<MainTabParamList>
 >;
 

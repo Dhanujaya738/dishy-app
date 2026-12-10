@@ -2,10 +2,13 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { Icon, type IconName } from '@/components/Icon';
-import { FavouritesScreen } from '@/features/favourites/screens/FavouritesScreen';
+import { BADGE_MAX, FAVOURITES_TEXT } from '@/features/favourites/constants';
+import { selectFavouriteCount } from '@/features/favourites/redux/favouritesSelectors';
 import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
+import { useAppSelector } from '@/redux/hooks';
 import { fontFamily, useTheme } from '@/theme';
 
+import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
 import type { MainTabParamList } from './types';
 
@@ -27,6 +30,13 @@ function tabIcon(routeName: keyof MainTabParamList) {
 /** Three tabs, each with an icon and a text label (icons alone are easy to misread). */
 export function MainTabs() {
   const { colors } = useTheme();
+  const favouriteCount = useAppSelector(selectFavouriteCount);
+  const badge =
+    favouriteCount === 0
+      ? undefined
+      : favouriteCount > BADGE_MAX
+      ? `${BADGE_MAX}+`
+      : favouriteCount;
 
   return (
     <Tab.Navigator
@@ -42,8 +52,21 @@ export function MainTabs() {
       <Tab.Screen name="HomeTab" component={HomeStack} options={{ title: 'Home' }} />
       <Tab.Screen
         name="FavouritesTab"
-        component={FavouritesScreen}
-        options={{ title: 'Favourites' }}
+        component={FavouritesStack}
+        options={{
+          title: FAVOURITES_TEXT.title,
+          tabBarBadge: badge,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.primary,
+            color: colors.onPrimary,
+            fontFamily: fontFamily.semiBold,
+          },
+          // The badge is only a number on screen; say what it counts.
+          tabBarAccessibilityLabel:
+            favouriteCount > 0
+              ? `${FAVOURITES_TEXT.title}, ${FAVOURITES_TEXT.count(favouriteCount)}`
+              : FAVOURITES_TEXT.title,
+        }}
       />
       <Tab.Screen name="ProfileTab" component={ProfileScreen} options={{ title: 'Profile' }} />
     </Tab.Navigator>
