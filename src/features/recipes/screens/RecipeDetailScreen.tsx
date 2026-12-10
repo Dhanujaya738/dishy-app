@@ -10,8 +10,10 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { Skeleton } from '@/components/Skeleton';
 import { SmartImage } from '@/components/SmartImage';
+import { useSnackbarLift } from '@/components/Snackbar';
 import { Tag } from '@/components/Tag';
-import type { HomeScreenProps } from '@/navigation/types';
+import { RecipeFavouriteButton } from '@/features/favourites/components/RecipeFavouriteButton';
+import type { RecipeDetailScreenProps } from '@/navigation/types';
 import { layout, radius, spacing, useTheme, useThemedStyles, type ColorTokens } from '@/theme';
 
 import { useGetRecipeQuery } from '../api/recipes.api';
@@ -19,6 +21,7 @@ import { IngredientRow } from '../components/IngredientRow';
 import { StepItem } from '../components/StepItem';
 import { RECIPES_TEXT } from '../constants';
 import type { Recipe } from '../types';
+import { toSummary } from '../utils/mapMeal';
 
 /** Photo height: a bit taller on tablets, never more than 45% of the screen. */
 function useHeroHeight() {
@@ -30,17 +33,22 @@ function useHeroHeight() {
  * Only the recipe id comes in through navigation; the screen loads the rest
  * itself. That keeps deep links simple: `dishy://recipe/52772` is enough.
  */
-export function RecipeDetailScreen({ navigation, route }: HomeScreenProps<'RecipeDetail'>) {
+export function RecipeDetailScreen({ navigation, route }: RecipeDetailScreenProps) {
   const { recipeId } = route.params;
   const { currentData: recipe, error, isError, isFetching, refetch } = useGetRecipeQuery(recipeId);
+
+  const goHome = useCallback(
+    () => navigation.navigate('HomeTab', { screen: 'Home' }),
+    [navigation],
+  );
 
   const goBack = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('Home');
+      goHome();
     }
-  }, [navigation]);
+  }, [navigation, goHome]);
 
   if (isError) {
     return (
@@ -68,7 +76,7 @@ export function RecipeDetailScreen({ navigation, route }: HomeScreenProps<'Recip
             message={RECIPES_TEXT.notFoundMessage}
             actionLabel={RECIPES_TEXT.backToHome}
             actionIcon="home"
-            onAction={() => navigation.navigate('Home')}
+            onAction={goHome}
             testID="recipe-not-found"
           />
         </View>
@@ -90,6 +98,9 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
   const photoGoneAt = heroHeight - insets.top - radius.xl;
   const [photoGone, setPhotoGone] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
+  // Snackbars ("Saved to Favourites") appear above the action bar, not on top of it.
+  const [actionBarHeight, setActionBarHeight] = useState(0);
+  useSnackbarLift(actionBarHeight);
 
   const toggleIngredient = useCallback((index: number) => {
     setChecked(previous => {
@@ -140,7 +151,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
         })}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
+        contentContainerStyle={styles.content}
         testID="recipe-scroll"
       >
         <Animated.View
@@ -222,6 +233,14 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
         </View>
       </Animated.ScrollView>
 
+      {/* Always in reach, however far down the recipe you are. */}
+      <View
+        style={styles.actionBar}
+        onLayout={event => setActionBarHeight(Math.round(event.nativeEvent.layout.height))}
+      >
+        <RecipeFavouriteButton recipe={toSummary(recipe)} variant="bar" />
+      </View>
+
       <Animated.View
         pointerEvents="none"
         style={[styles.statusBarBackground, { height: insets.top, opacity: statusBarBackground }]}
@@ -287,6 +306,14 @@ const styles = StyleSheet.create({
 const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
+    content: { paddingBottom: spacing.xxl },
+    actionBar: {
+      paddingHorizontal: layout.screenGutter,
+      paddingVertical: spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+      backgroundColor: colors.surface,
+    },
     statusBarBackground: {
       position: 'absolute',
       top: 0,
