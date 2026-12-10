@@ -5,6 +5,7 @@ import { AppText } from '@/components/AppText';
 import { Skeleton } from '@/components/Skeleton';
 import { SmartImage } from '@/components/SmartImage';
 import { Tag } from '@/components/Tag';
+import { RecipeFavouriteButton } from '@/features/favourites/components/RecipeFavouriteButton';
 import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import type { RecipeSummary } from '../types';
@@ -16,7 +17,11 @@ type RecipeCardProps = {
   onPress: (recipe: RecipeSummary) => void;
 };
 
-/** Grid card: square photo, name (2 lines max) and category. */
+/**
+ * Grid card: square photo, name (2 lines max), category and a heart.
+ * The heart sits next to the card button, not inside it, so screen readers
+ * can reach both.
+ */
 export const RecipeCard = memo(function RecipeCardInner({
   recipe,
   width,
@@ -26,22 +31,27 @@ export const RecipeCard = memo(function RecipeCardInner({
   const label = recipe.category ? `${recipe.name}, ${recipe.category}` : recipe.name;
 
   return (
-    <Pressable
-      onPress={() => onPress(recipe)}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint="Opens the recipe"
-      testID={`recipe-card-${recipe.id}`}
-      style={({ pressed }) => [styles.card, { width }, pressed && styles.pressed]}
-    >
-      <SmartImage uri={mealThumbnailUrl(recipe.imageUrl)} style={styles.image} />
-      <View style={styles.body}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
-          {recipe.name}
-        </AppText>
-        {recipe.category ? <Tag label={recipe.category} /> : null}
+    <View style={{ width }}>
+      <Pressable
+        onPress={() => onPress(recipe)}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint="Opens the recipe"
+        testID={`recipe-card-${recipe.id}`}
+        style={({ pressed }) => [styles.card, styles.fill, pressed && styles.pressed]}
+      >
+        <SmartImage uri={mealThumbnailUrl(recipe.imageUrl)} style={styles.image} />
+        <View style={styles.body}>
+          <AppText variant="bodyStrong" numberOfLines={2}>
+            {recipe.name}
+          </AppText>
+          {recipe.category ? <Tag label={recipe.category} /> : null}
+        </View>
+      </Pressable>
+      <View style={styles.favourite}>
+        <RecipeFavouriteButton recipe={recipe} />
       </View>
-    </Pressable>
+    </View>
   );
 });
 
@@ -69,6 +79,8 @@ const createStyles = (colors: ColorTokens) =>
       overflow: 'hidden',
       ...shadows.card,
     },
+    fill: { flexGrow: 1 },
+    favourite: { position: 'absolute', top: spacing.sm, right: spacing.sm },
     pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
     image: { width: '100%', aspectRatio: 1 },
     body: { padding: spacing.md, gap: spacing.sm, flexGrow: 1 },
