@@ -13,5 +13,7 @@ module.exports = {
         },
       },
     ],
+    // Reanimated 4 runs animation code on the UI thread; this plugin must stay last.
+    'react-native-worklets/plugin',
   ],
 };

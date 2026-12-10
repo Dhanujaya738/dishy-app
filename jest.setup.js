@@ -28,3 +28,14 @@ jest.mock('react-native-keychain', () => {
     ),
   };
 });
+
+// Reanimated ships its own test setup (animations finish instantly).
+require('react-native-reanimated').setUpTests();
+
+// Haptics: there is no motor in Node, so just record the calls.
+jest.mock('react-native-haptic-feedback', () => ({
+  __esModule: true,
+  HapticFeedbackTypes: { impactLight: 'impactLight' },
+  trigger: jest.fn(),
+  default: { trigger: jest.fn() },
+}));
