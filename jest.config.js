@@ -7,7 +7,7 @@ module.exports = {
   testTimeout: 15000,
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/e2e/'],
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-native-vector-icons|@react-navigation|react-native-mmkv|react-native-nitro-modules|react-native-keychain|react-native-screens|react-native-reanimated|react-native-worklets|react-native-haptic-feedback|@reduxjs|immer|redux|react-redux|redux-thunk|reselect|@redux-saga|redux-saga)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-native-vector-icons|@react-navigation|react-native-mmkv|react-native-nitro-modules|react-native-keychain|react-native-screens|react-native-reanimated|react-native-worklets|react-native-haptic-feedback|react-native-svg|react-native-qrcode-svg|@reduxjs|immer|redux|react-redux|redux-thunk|reselect|@redux-saga|redux-saga)/)',
   ],
   moduleNameMapper: {
     '\\.(ttf|otf|png|jpg|jpeg)$': '<rootDir>/test/fileMock.js',
