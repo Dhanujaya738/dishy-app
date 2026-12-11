@@ -1,0 +1,6 @@
+<resources>
+    <!-- Paprika, the brand colour, behind the launcher icon. -->
+    <color name="ic_launcher_background">#B93A1F</color>
+    <!-- Shown while the app starts. Same as the app's background so there is no flash. -->
+    <color name="splash_background">#FFF8F2</color>
+</resources>
