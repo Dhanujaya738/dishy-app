@@ -1,0 +1,26 @@
+# Open a recipe from the grid, save it, and find it in the Favourites tab.
+# Run: maestro test e2e/flows/favourite.yaml
+appId: com.dishy.app
+name: Save a recipe to favourites
+---
+- runFlow: login.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'recipe-card-.*'
+    timeout: 20000
+- tapOn:
+    id: 'recipe-card-.*'
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: recipe-title
+    timeout: 20000
+- tapOn: 'Save'
+- assertVisible: 'Saved to Favourites'
+- assertVisible: 'Saved'
+- tapOn:
+    id: recipe-back
+- tapOn: 'Favourites.*'
+- assertVisible:
+    id: 'favourite-row-.*'
+- assertVisible: '1 saved recipe'

@@ -1,0 +1,40 @@
+# The twist: dishy://recipe/<id> opens the recipe, even when signed out.
+# Run: maestro test e2e/flows/deeplink.yaml
+# By hand: adb shell am start -a android.intent.action.VIEW -d "dishy://recipe/52772"
+appId: com.dishy.app
+name: Open a shared recipe link
+---
+# Signed out: the link waits until the user signs in.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: signin-username
+    timeout: 20000
+- openLink: dishy://recipe/52772
+- assertVisible: 'Sign in to open the shared recipe'
+- tapOn:
+    id: signin-demo
+- extendedWaitUntil:
+    visible: 'Teriyaki Chicken Casserole'
+    timeout: 20000
+# Back goes to Home instead of closing the app.
+- tapOn:
+    id: recipe-back
+- assertVisible:
+    id: home-search
+
+# Signed in: the link opens the recipe straight away.
+- openLink: dishy://recipe/52771
+- extendedWaitUntil:
+    visible:
+      id: recipe-title
+    timeout: 20000
+- assertVisible: 'Spicy Arrabiata Penne'
+
+# A recipe that doesn't exist gets a friendly screen, not a crash.
+- openLink: dishy://recipe/999999
+- extendedWaitUntil:
+    visible:
+      id: recipe-not-found
+    timeout: 20000
