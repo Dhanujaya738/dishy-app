@@ -13,6 +13,7 @@ import { SmartImage } from '@/components/SmartImage';
 import { useSnackbarLift } from '@/components/Snackbar';
 import { Tag } from '@/components/Tag';
 import { RecipeFavouriteButton } from '@/features/favourites/components/RecipeFavouriteButton';
+import { ShareButton } from '@/features/sharing/components/ShareButton';
 import type { RecipeDetailScreenProps } from '@/navigation/types';
 import { layout, radius, spacing, useTheme, useThemedStyles, type ColorTokens } from '@/theme';
 
@@ -238,7 +239,12 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
         style={styles.actionBar}
         onLayout={event => setActionBarHeight(Math.round(event.nativeEvent.layout.height))}
       >
-        <RecipeFavouriteButton recipe={toSummary(recipe)} variant="bar" />
+        <View style={styles.action}>
+          <RecipeFavouriteButton recipe={toSummary(recipe)} variant="bar" />
+        </View>
+        <View style={styles.action}>
+          <ShareButton recipe={recipe} />
+        </View>
       </View>
 
       <Animated.View
@@ -308,12 +314,15 @@ const createStyles = (colors: ColorTokens) =>
     root: { flex: 1, backgroundColor: colors.background },
     content: { paddingBottom: spacing.xxl },
     actionBar: {
+      flexDirection: 'row',
+      gap: spacing.md,
       paddingHorizontal: layout.screenGutter,
       paddingVertical: spacing.sm,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
       backgroundColor: colors.surface,
     },
+    action: { flex: 1 },
     statusBarBackground: {
       position: 'absolute',
       top: 0,

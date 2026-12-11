@@ -17,6 +17,8 @@ export type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
+  /** Screen reader text when the title alone is too short, e.g. "Share Teriyaki Chicken". */
+  accessibilityLabel?: string;
   accessibilityHint?: string;
   testID?: string;
 };
@@ -39,6 +41,7 @@ export function Button({
   loading = false,
   disabled = false,
   fullWidth = false,
+  accessibilityLabel,
   accessibilityHint,
   testID,
 }: ButtonProps) {
@@ -51,7 +54,7 @@ export function Button({
       onPress={onPress}
       disabled={isInactive}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: isInactive, busy: loading }}
       testID={testID}
