@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { BADGE_MAX, FAVOURITES_TEXT } from '@/features/favourites/constants';
 import { selectFavouriteCount } from '@/features/favourites/redux/favouritesSelectors';
 import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
+import { useOpenPendingRecipe } from '@/features/sharing/hooks/useOpenPendingRecipe';
 import { useAppSelector } from '@/redux/hooks';
 import { fontFamily, useTheme } from '@/theme';
 
@@ -31,6 +32,7 @@ function tabIcon(routeName: keyof MainTabParamList) {
 export function MainTabs() {
   const { colors } = useTheme();
   const favouriteCount = useAppSelector(selectFavouriteCount);
+  useOpenPendingRecipe();
   const badge =
     favouriteCount === 0
       ? undefined

@@ -7,7 +7,13 @@ import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { FormTextField } from '@/components/TextField';
+import { SHARING_TEXT } from '@/features/sharing/constants';
+import {
+  pendingRecipeCleared,
+  selectPendingRecipeId,
+} from '@/features/sharing/redux/deepLinkSlice';
 import type { AuthScreenProps } from '@/navigation/types';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { spacing } from '@/theme';
 
 import { AuthFooterLink } from '../components/AuthFooterLink';
@@ -19,6 +25,9 @@ import { signInSchema, type SignInForm } from '../validation/schemas';
 
 export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
   const { login, submitting, error, notice, clearMessages } = useAuth();
+  const dispatch = useAppDispatch();
+  // Someone opened a shared recipe link before signing in.
+  const hasPendingRecipe = useAppSelector(selectPendingRecipeId) !== null;
   const { control, handleSubmit, setValue, setFocus } = useForm<SignInForm>({
     resolver: zodResolver(signInSchema),
     defaultValues: { username: '', password: '' },
@@ -50,6 +59,15 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
       contentStyle={styles.content}
     >
       <AuthHeader title={AUTH_TEXT.signInTitle} subtitle={AUTH_TEXT.signInSubtitle} />
+
+      {hasPendingRecipe ? (
+        <Banner
+          tone="info"
+          message={SHARING_TEXT.pendingHint}
+          onDismiss={() => dispatch(pendingRecipeCleared())}
+          testID="signin-pending-link"
+        />
+      ) : null}
 
       {error ? (
         <Banner tone="error" message={error} onDismiss={clearMessages} testID="signin-error" />

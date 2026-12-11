@@ -4,9 +4,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAppStore } from '@/redux/hooks';
 import { useTheme } from '@/theme';
 
 import { AuthStack } from './AuthStack';
+import { createLinking } from './linking';
 import { MainTabs } from './MainTabs';
 import { buildNavigationTheme } from './navigationTheme';
 import type { RootStackParamList } from './types';
@@ -22,6 +24,8 @@ export function RootNavigator() {
   const { isAuthenticated, restoring, restoreSession } = useAuth();
   const { colors, isDark } = useTheme();
   const theme = useMemo(() => buildNavigationTheme(colors, isDark), [colors, isDark]);
+  const store = useAppStore();
+  const linking = useMemo(() => createLinking(store), [store]);
 
   useEffect(() => {
     restoreSession();
@@ -32,7 +36,7 @@ export function RootNavigator() {
   }
 
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer theme={theme} linking={linking}>
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
         {isAuthenticated ? (
           <Stack.Screen name="Main" component={MainTabs} />
