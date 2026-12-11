@@ -92,15 +92,27 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Your own upload key. The four DISHY_UPLOAD_* values go in
+        // ~/.gradle/gradle.properties (never in this repo). See the README.
+        if (project.hasProperty('DISHY_UPLOAD_STORE_FILE')) {
+            release {
+                storeFile file(DISHY_UPLOAD_STORE_FILE)
+                storePassword DISHY_UPLOAD_STORE_PASSWORD
+                keyAlias DISHY_UPLOAD_KEY_ALIAS
+                keyPassword DISHY_UPLOAD_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Signed with the upload key when it is set up, otherwise with the
+            // debug key so anyone can still build an APK to try the app.
+            signingConfig project.hasProperty('DISHY_UPLOAD_STORE_FILE')
+                ? signingConfigs.release
+                : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
