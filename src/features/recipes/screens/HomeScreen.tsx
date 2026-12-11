@@ -36,6 +36,7 @@ import { getGreeting } from '../utils/getGreeting';
 
 const GRID_GAP = spacing.md;
 const SKELETON_CARDS = 6;
+const keyExtractor = (item: RecipeSummary) => item.id;
 
 export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   const { user } = useAuth();
@@ -97,8 +98,10 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
     setRefreshing(false);
   };
 
-  const renderItem: ListRenderItem<RecipeSummary> = ({ item }) => (
-    <RecipeCard recipe={item} width={cardWidth} onPress={openRecipe} />
+  // Stable callbacks so the memoised cards only re-render when their own recipe changes.
+  const renderItem = useCallback<ListRenderItem<RecipeSummary>>(
+    ({ item }) => <RecipeCard recipe={item} width={cardWidth} onPress={openRecipe} />,
+    [cardWidth, openRecipe],
   );
 
   const sectionTitle = query
@@ -201,7 +204,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
         // Changing the column count needs a fresh list (React Native rule).
         key={`grid-${columns}`}
         data={recipes ?? []}
-        keyExtractor={item => item.id}
+        keyExtractor={keyExtractor}
         renderItem={renderItem}
         numColumns={columns}
         columnWrapperStyle={styles.row}
@@ -212,6 +215,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         initialNumToRender={6}
+        windowSize={7}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
