@@ -1,97 +1,268 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+<p align="center">
+  <img src="docs/icon.png" width="96" alt="Dishy app icon" />
+</p>
 
-# Getting Started
+<h1 align="center">Dishy</h1>
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+<p align="center"><b>Find it. Cook it. Share it.</b><br/>
+A recipe discovery app built with React Native CLI and TypeScript.</p>
 
-## Step 1: Start Metro
+IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Domain:** Food & Recipes, using [TheMealDB](https://www.themealdb.com/api.php)
+- **Twist:** Share & deep link. Any recipe can be shared as a `dishy://recipe/<id>` link or a QR code, and opening the link takes you straight to that recipe.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
+
+## Features
+
+- **Sign in and sign up** with form validation and clear error messages. The login is real (DummyJSON) and sign-up is simulated.
+  - A **"Try the demo account"** button fills in the test user.
+  - The login token is kept in the **Keychain / Keystore**, so you stay signed in after a restart.
+  - When the token expires it is refreshed on its own.
+- **Home:**
+  - A greeting with your name, plus a search bar.
+  - A **Recipe of the day** card that stays the same all day.
+  - Category chips and a responsive recipe grid: 2 columns on phones, 3 on tablets and in landscape.
+- **Recipe details:**
+  - A big photo header and category / area tags.
+  - An ingredient checklist with thumbnails you can tick off, numbered steps, and a "Watch on YouTube" button.
+  - A **sticky Save + Share bar** at the bottom.
+- **Favourites:**
+  - Save with an **animated heart** (Reanimated + haptics), from the grid or from the details screen.
+  - Favourites are stored on the phone (MMKV), so the tab works offline.
+  - A tab badge shows the count, and a snackbar with **Undo** appears when you remove one.
+- **Share & deep link (the twist):**
+  - A share sheet offers **Share link** (the phone's share menu) or **Show QR code**, which another phone can scan.
+  - `dishy://recipe/<id>` opens the details screen whether the app is closed or in the background.
+  - If you open a link while signed out, Dishy **remembers it**. It shows "Sign in to open the shared recipe" and takes you to the recipe right after you sign in.
+- **Loading, error and empty states everywhere:**
+  - Skeleton loaders while content loads.
+  - "No connection" and timeout messages with **Try again**.
+  - "No recipes found" with **Clear search**, and "We couldn't find that recipe" for bad links.
+- **Light and dark mode** follow the system. You can also switch it with the dark mode toggle on the Profile tab, and the choice is remembered.
+- **Accessibility:**
+  - Labels, roles and states on every control, and touch targets of at least 48 dp.
+  - Text follows the phone's font size, capped at 1.3× so layouts don't break.
+  - Every text colour pair is checked for WCAG AA contrast in a unit test.
+
+## Screenshots
+
+| Sign in                                                | Home                                                | Recipe details                                         |
+| ------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------ |
+| <img src="docs/screenshots/sign-in.png" width="220" /> | <img src="docs/screenshots/home.png" width="220" /> | <img src="docs/screenshots/details.png" width="220" /> |
+
+| Favourites                                                | Share sheet                                          | QR code                                           |
+| --------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------- |
+| <img src="docs/screenshots/favourites.png" width="220" /> | <img src="docs/screenshots/share.png" width="220" /> | <img src="docs/screenshots/qr.png" width="220" /> |
+
+## Tech stack
+
+| Area                       | Choice                                                                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Framework                  | React Native **0.87** (CLI, New Architecture, Hermes), React 19                                                |
+| Language                   | TypeScript (strict)                                                                                            |
+| Navigation                 | React Navigation 7: native stack and bottom tabs, typed params, deep linking                                   |
+| Server data                | Redux Toolkit **RTK Query** (TheMealDB, DummyJSON)                                                             |
+| App state and side effects | Redux Toolkit slices and **redux-saga**                                                                        |
+| Storage                    | `react-native-keychain` (token), `react-native-mmkv` (user, favourites, theme)                                 |
+| Forms                      | react-hook-form and **zod** schemas                                                                            |
+| Motion                     | Reanimated 4, haptic feedback                                                                                  |
+| UI                         | Own design tokens and components, Feather icons (Ionicons only for the filled heart), Fraunces and Inter fonts |
+| Sharing                    | React Native `Share`, `react-native-qrcode-svg`                                                                |
+| Quality                    | ESLint, Prettier, husky + lint-staged pre-commit, Jest + React Native Testing Library, Maestro flows           |
+
+## Getting started
+
+### Prerequisites
+
+- Node 22.11 or newer, and Yarn (the repo uses Yarn 3 through Corepack: run `corepack enable` once)
+- JDK 17 and Android Studio with an Android SDK, following the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment)
+- An Android phone with USB debugging, or an emulator
+- For iOS: macOS with Xcode and CocoaPods
+
+No `.env` file or API keys are needed. Both APIs are public, and TheMealDB's free test key `1` is part of its URL.
+
+### Run it
 
 ```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+yarn install
+yarn start          # Metro, keep this running
+yarn android        # in a second terminal
 ```
 
-## Step 2: Build and run your app
+For iOS: `cd ios && bundle install && bundle exec pod install && cd ..`, then `yarn ios`.
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### Demo account
 
-### Android
+Tap **Try the demo account** on the sign-in screen, or type the details yourself:
+
+| Username | Password     |
+| -------- | ------------ |
+| `emilys` | `emilyspass` |
+
+This is DummyJSON's public test user. Sign-up works too, but DummyJSON doesn't save new users, so sign-up is simulated.
+
+### Try the deep link
+
+With the app installed:
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+adb shell am start -a android.intent.action.VIEW -d "dishy://recipe/52772"
 ```
 
-### iOS
+Or open a recipe, tap **Share › Show QR code**, and scan it with another phone that has Dishy.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+### Useful scripts
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+| Command                        | What it does                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `yarn validate`                | Typecheck, lint and all tests (the same checks as the pre-commit hook, plus tests)            |
+| `yarn test`                    | Jest unit and component tests                                                                 |
+| `yarn lint` / `yarn typecheck` | ESLint (0 warnings allowed) / `tsc --noEmit`                                                  |
+| `maestro test e2e/flows`       | End-to-end flows on a running phone or emulator (needs [Maestro](https://maestro.mobile.dev)) |
+
+### Release APK
 
 ```sh
-bundle install
+cd android
+./gradlew app:assembleRelease
+# -> android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Then, and every time you update your native dependencies, run:
+By default the release APK is signed with the debug key, so anyone can build one to try the app. To sign it with your own key, create a keystore (`keytool -genkeypair -v -keystore dishy-upload.jks -alias dishy -keyalg RSA -keysize 2048 -validity 10000`). Then add these four lines to `~/.gradle/gradle.properties`, **not** to the repo:
+
+```properties
+DISHY_UPLOAD_STORE_FILE=/full/path/to/dishy-upload.jks
+DISHY_UPLOAD_STORE_PASSWORD=...
+DISHY_UPLOAD_KEY_ALIAS=dishy
+DISHY_UPLOAD_KEY_PASSWORD=...
+```
+
+## Architecture
+
+### Folder structure (feature based)
+
+```
+src/
+├── app/            App.tsx and providers (Redux, theme, safe area, snackbar)
+├── api/            RTK Query base APIs, config, friendly error messages
+├── components/     Shared UI: AppText, Button, BottomSheet, Snackbar, Skeleton...
+├── features/
+│   ├── auth/       screens, saga, slice, zod schemas, Keychain/MMKV storage
+│   ├── recipes/    Home, Recipe details, cards, TheMealDB endpoints, mapMeal
+│   ├── favourites/ Favourites screen, heart button, slice, saga, MMKV storage
+│   ├── sharing/    share sheet, QR code, link builder/parser, pending-link slice
+│   └── profile/    Profile screen, theme setting, logout
+├── navigation/     navigators, typed param lists, deep-link config
+├── redux/          store, root reducer, root saga, typed hooks
+├── services/       Keychain and MMKV wrappers
+├── theme/          colour, spacing, typography, radius, shadow tokens; ThemeProvider
+└── hooks/          shared hooks (reduce motion)
+```
+
+Each feature keeps its own `screens/`, `components/`, `redux/`, `saga/`, `utils/`, `constants.ts` (all the words it shows) and `__tests__/`. Imports use the `@/` alias instead of `../../..`.
+
+### Navigation
+
+```
+RootStack (picked by auth state)
+├── Auth (stack):  SignIn → SignUp
+└── Main (tabs)
+    ├── HomeTab (stack):        Home → RecipeDetail { recipeId }
+    ├── FavouritesTab (stack):  Favourites → RecipeDetail { recipeId }
+    └── ProfileTab
+```
+
+Recipe details only receive a `recipeId`. The screen loads its own data, which is what makes deep links work: a link carries nothing but the id.
+
+### Data flow
+
+```
+Screen ──useQuery──► RTK Query ──fetch──► TheMealDB / DummyJSON
+   │                     └── cache, loading/error flags, refetch
+   └──dispatch(action)──► saga ──► Keychain / MMKV / API ──► slice ──► Screen
+```
+
+## State management choice
+
+I used **RTK Query for server data** and **redux-saga for multi-step side effects**, both on top of Redux Toolkit.
+
+- **RTK Query:** recipes, categories and search are server data. RTK Query gives caching, loading and error flags, de-duplication and refetching without hand-written reducers. Going back to a category you already opened is instant because it comes from the cache.
+- **Sagas:** used where one action starts several steps that depend on each other:
+  - **Login:** call the API, save the token in the Keychain, save the user in MMKV, then update the store.
+  - **Restoring a session on start:** load the token, check it with `/auth/me`, refresh it if it expired, and keep the saved session if the phone is offline.
+  - **Favourites:** save to MMKV after every change.
+- **Why not thunks:** thunks would work for these flows, but sagas keep each step as a plain effect (`call`, `put`, `select`). That makes the flows easy to test step by step without mocking timers or promises.
+- **Plain slices** (favourites, auth, pending deep link) hold the app's own state.
+
+## Key decisions
+
+1. **Recipe details load from just an id.** I decided early that `RecipeDetail` takes only `{ recipeId }` and fetches the recipe itself, instead of passing the whole recipe object from the card.
+   - It costs one extra request, but RTK Query caches it.
+   - The same screen works from Home, from Favourites and from a deep link with no special cases.
+2. **Favourites store the whole recipe summary, not only the id.** Each saved item keeps its name, photo and category in MMKV, so the Favourites tab draws instantly and also works with no internet. The trade-off is a little more storage, which is tiny for a few dozen recipes.
+3. **A link opened while signed out is kept, not lost.**
+   - The easy option was to ignore the link and drop the user on the sign-in screen.
+   - Instead, `routeIncomingLink` saves the recipe id in a small `deepLink` slice and the sign-in screen shows why it is there.
+   - After sign-in, `useOpenPendingRecipe` opens the recipe with Home underneath, so Back still makes sense.
+4. **One mapper between the API and the app.** TheMealDB returns odd shapes like `strIngredient1…20` and empty strings for missing values. `mapMeal` turns this into a clean `Recipe` type in one place, so no screen ever touches the raw API format, and it is unit tested.
+5. **zod schemas are the single source of validation.** The same schema drives react-hook-form errors and the TypeScript form types, so the rules and the types can't drift apart.
+6. **Feature-based folders with an `@/` alias.** Everything for one feature (screens, state, sagas, tests, wording) lives together, which made each day's work touch one folder instead of five.
+
+## How share & deep link works
+
+1. **Building the link.** `features/sharing/utils/recipeLink.ts` builds `dishy://recipe/<id>` and parses it back. Ids must be digits only, so a broken link can't open a random screen. It has 27 unit tests.
+2. **Registering the scheme with the phone:**
+   - Android: an `intent-filter` for `dishy://recipe` in `AndroidManifest.xml` (with `launchMode="singleTask"`, so a link reuses the open app).
+   - iOS: `CFBundleURLTypes` in `Info.plist`, and `RCTLinkingManager` in `AppDelegate.swift`.
+3. **Routing the link.** `navigation/linking.ts` gives React Navigation a custom `getInitialURL` (app was closed) and `subscribe` (app was open). Both go through `routeIncomingLink`:
+   - **Signed in:** the URL is passed on and maps to `Main › HomeTab › RecipeDetail`.
+   - **Signed out:** the id is saved as a pending recipe and opened after sign-in.
+4. **Sharing.** The details screen's **Share** button opens a bottom sheet:
+   - **Share link** opens the phone's share menu with a short message and the link.
+   - **Show QR code** draws the link as a QR code for another phone to scan.
+5. **Bad links.** A link to an id that doesn't exist shows "We couldn't find that recipe" with a **Back to Home** button.
+
+## UX design
+
+Five rules I followed on every screen:
+
+1. **Never a dead end.** Every empty or error state has a button that does something (Try again, Clear search, Back to Home).
+2. **Show progress, not spinners.** Skeletons have the same shape as the content that is loading.
+3. **Undo instead of "Are you sure?".** Removing a favourite is instant and can be undone from the snackbar. Only logging out asks for confirmation.
+4. **The main action is always in reach.** Save and Share stay pinned to the bottom of the details screen, where your thumb is.
+5. **Friendly, short words.** For example, "Can't reach the kitchen. Check your internet connection and try again." All wording lives in each feature's `constants.ts`.
+
+### Usability testing
+
+I gave the app to friends without explaining anything and asked them to: (1) sign in, (2) find a chicken recipe, (3) save it, (4) find it again, and (5) share it.
+
+| What confused them                   | What I changed |
+| ------------------------------------ | -------------- |
+| _to be added after the hallway test_ |                |
+
+## Testing
 
 ```sh
-bundle exec pod install
+yarn test        # all Jest tests
+yarn validate    # typecheck + lint + tests
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+- **Unit tests:** link builder/parser, `mapMeal`, step splitting, recipe of the day, greeting, zod schemas, error messages, colour contrast, storage wrappers.
+- **Saga tests:** login, sign-up, session restore (including token refresh and offline), favourites load/save.
+- **Component and flow tests** (React Native Testing Library with a mocked `fetch`):
+  - Sign-in validation, Home search and errors, recipe details, Favourites with Undo.
+  - The share sheet.
+  - Deep links: signed-in, signed-out, cold start and app already open.
+- **End to end:** Maestro flows in `e2e/flows/` for login, favourites and deep links.
 
-```sh
-# Using npm
-npm run ios
+The pre-commit hook runs ESLint, Prettier and the typecheck on every commit.
 
-# OR using Yarn
-yarn ios
-```
+## Credits
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- Recipes and photos: [TheMealDB](https://www.themealdb.com) (free test API)
+- Login and users: [DummyJSON](https://dummyjson.com)
+- Fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Inter](https://fonts.google.com/specimen/Inter), SIL Open Font License (see `docs/licenses/`)
+- Icons: [Feather](https://feathericons.com) via `@react-native-vector-icons/feather`
+- AI use is described in [AI_USAGE.md](AI_USAGE.md).
