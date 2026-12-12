@@ -30,7 +30,7 @@ async function openFavouritesTab() {
     </NavigationContainer>,
     { store },
   );
-  await fireEvent.press(screen.getByRole('button', { name: /^Favourites/ }));
+  await fireEvent.press(screen.getByRole('tab', { name: /^Favourites/ }));
 }
 
 beforeEach(() => {

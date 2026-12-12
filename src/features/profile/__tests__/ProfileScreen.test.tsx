@@ -32,7 +32,7 @@ async function openProfile() {
     </NavigationContainer>,
     { store },
   );
-  await fireEvent.press(screen.getByRole('button', { name: /^Profile/ }));
+  await fireEvent.press(screen.getByRole('tab', { name: /^Profile/ }));
 }
 
 beforeEach(() => {
