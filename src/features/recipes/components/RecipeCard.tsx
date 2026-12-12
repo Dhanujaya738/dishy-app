@@ -2,13 +2,14 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { PhotoFade } from '@/components/GradientFill';
+import { GradientFill, PhotoFade } from '@/components/GradientFill';
 import { Skeleton } from '@/components/Skeleton';
 import { SmartImage } from '@/components/SmartImage';
 import { RecipeFavouriteButton } from '@/features/favourites/components/RecipeFavouriteButton';
 import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import type { RecipeSummary } from '../types';
+import { categoryFlavour } from '../utils/categoryFlavour';
 import { recipePhotoUrl } from '../utils/recipePhoto';
 
 /** Portrait cards (4:5) show more of the food than squares, like a magazine. */
@@ -22,8 +23,8 @@ type RecipeCardProps = {
 
 /**
  * Grid card in an editorial style: the photo fills the whole card and the
- * name sits on a soft dark fade at the bottom, with a small glass category
- * pill. The heart sits next to the card button, not inside it, so screen
+ * name sits on a soft dark fade at the bottom, with a small category
+ * pill in the category's colour. The heart sits next to the card button, not inside it, so screen
  * readers can reach both.
  */
 export const RecipeCard = memo(function RecipeCardInner({
@@ -49,7 +50,8 @@ export const RecipeCard = memo(function RecipeCardInner({
         <View style={styles.caption}>
           {recipe.category ? (
             <View style={styles.pill}>
-              <AppText variant="caption" color="onScrim" numberOfLines={1}>
+              <GradientFill flavour={categoryFlavour(recipe.category)} />
+              <AppText variant="caption" color="onGradient" numberOfLines={1}>
                 {recipe.category}
               </AppText>
             </View>
@@ -94,15 +96,15 @@ const createStyles = (colors: ColorTokens) =>
       bottom: spacing.md,
       gap: spacing.xs,
     },
-    // Frosted "glass" pill: a light, see-through white with a hairline edge.
+    // Solid pill in the category's food colour, so categories read at a glance.
     pill: {
       alignSelf: 'flex-start',
       paddingHorizontal: spacing.sm,
       paddingVertical: 2,
       borderRadius: radius.pill,
+      overflow: 'hidden',
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.glassBorder,
-      backgroundColor: colors.glass,
     },
     favourite: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   });

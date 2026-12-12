@@ -3,10 +3,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
-import { layout, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+import { GradientFill } from '@/components/GradientFill';
+import { layout, radius, spacing, useThemedStyles, type ColorTokens, type Flavour } from '@/theme';
 
 type SettingRowProps = {
   icon: IconName;
+  /** Draws the icon white on a small tile in this food colour. */
+  flavour?: Flavour;
   label: string;
   /** Something on the right, e.g. a Switch. */
   trailing?: React.ReactNode;
@@ -17,9 +20,10 @@ type SettingRowProps = {
   testID?: string;
 };
 
-/** One row in a settings list: icon, label and an optional control. */
+/** One row in a settings list: icon (plain or on a coloured tile), label and an optional control. */
 export function SettingRow({
   icon,
+  flavour,
   label,
   trailing,
   onPress,
@@ -32,7 +36,14 @@ export function SettingRow({
 
   const content = (
     <>
-      <Icon name={icon} size={20} color={color} />
+      {flavour ? (
+        <View style={styles.iconTile}>
+          <GradientFill flavour={flavour} />
+          <Icon name={icon} size={17} color="onGradient" />
+        </View>
+      ) : (
+        <Icon name={icon} size={20} color={color} />
+      )}
       <AppText variant="bodyStrong" color={color} style={styles.label}>
         {label}
       </AppText>
@@ -65,6 +76,14 @@ const createStyles = (colors: ColorTokens) =>
       alignItems: 'center',
       gap: spacing.md,
       paddingHorizontal: spacing.lg,
+    },
+    iconTile: {
+      width: 32,
+      height: 32,
+      borderRadius: radius.sm + 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
     },
     label: { flex: 1 },
     pressed: { backgroundColor: colors.surfaceMuted },

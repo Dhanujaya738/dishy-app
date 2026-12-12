@@ -26,6 +26,7 @@ import {
   useTheme,
   useThemedStyles,
   type ColorTokens,
+  type Flavour,
 } from '@/theme';
 
 import { useGetRecipeQuery } from '../api/recipes.api';
@@ -34,6 +35,7 @@ import { StepItem } from '../components/StepItem';
 import { RECIPES_TEXT } from '../constants';
 import type { Recipe } from '../types';
 import { toSummary } from '../utils/mapMeal';
+import { categoryFlavour } from '../utils/categoryFlavour';
 import { recipePhotoCredit, recipePhotoUrl } from '../utils/recipePhoto';
 
 /** How far the dark fade reaches below the status bar, past the back button. */
@@ -191,7 +193,11 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
         <View style={styles.sheet}>
           <View style={styles.titleBlock}>
             {kicker ? (
-              <AppText variant="label" color="primary" style={styles.kicker}>
+              <AppText
+                variant="label"
+                flavour={categoryFlavour(recipe.category)}
+                style={styles.kicker}
+              >
                 {kicker.toUpperCase()}
               </AppText>
             ) : null}
@@ -207,9 +213,14 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
               )}
               testID="recipe-summary"
             >
-              <StatTile icon="shopping-bag" value={recipe.ingredients.length} label="Ingredients" />
-              <StatTile icon="list" value={recipe.steps.length} label="Steps" />
-              <StatTile icon="globe" value={recipe.area ?? '—'} label="Cuisine" />
+              <StatTile
+                icon="shopping-bag"
+                flavour="herb"
+                value={recipe.ingredients.length}
+                label="Ingredients"
+              />
+              <StatTile icon="list" flavour="saffron" value={recipe.steps.length} label="Steps" />
+              <StatTile icon="globe" flavour="ocean" value={recipe.area ?? '—'} label="Cuisine" />
             </View>
             {extraTags.length > 0 ? (
               <View style={styles.tags}>
@@ -225,6 +236,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
               title={RECIPES_TEXT.watchVideo}
               icon="youtube"
               variant="secondary"
+              flavour="ember"
               onPress={() => {
                 if (recipe.youtubeUrl) {
                   Linking.openURL(recipe.youtubeUrl).catch(() => undefined);
@@ -306,15 +318,19 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
   );
 }
 
-type StatTileProps = { icon: IconName; value: number | string; label: string };
+type StatTileProps = { icon: IconName; flavour: Flavour; value: number | string; label: string };
 
-/** One fact about the recipe: a gradient icon, a big value and a small label. */
-function StatTile({ icon, value, label }: StatTileProps) {
+/**
+ * One fact about the recipe: an icon in its own food colour, a big value and
+ * a small label. The colours carry on below: green ticks for ingredients,
+ * saffron numbers for steps.
+ */
+function StatTile({ icon, flavour, value, label }: StatTileProps) {
   const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.stat, shadows.card]}>
       <View style={styles.statIcon}>
-        <GradientFill />
+        <GradientFill flavour={flavour} />
         <Icon name={icon} size={16} color="onGradient" />
       </View>
       <AppText variant="heading" numberOfLines={1}>

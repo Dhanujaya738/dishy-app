@@ -6,13 +6,30 @@ import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { AppText } from '@/components/AppText';
 import { GradientFill } from '@/components/GradientFill';
 import { Icon, type IconName } from '@/components/Icon';
-import { fontFamily, radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+import {
+  fontFamily,
+  radius,
+  shadows,
+  spacing,
+  useThemedStyles,
+  type ColorTokens,
+  type Flavour,
+} from '@/theme';
 
 /** Screens inside the tabs that hide the tab bar. */
 const FULL_SCREEN_ROUTES = new Set(['RecipeDetail']);
 
 type FloatingTabBarProps = BottomTabBarProps & {
   icons: Record<string, IconName>;
+};
+
+/**
+ * Each tab lights up in its own colour: Home in the sunset brand gradient,
+ * Favourites in berry (the heart), Profile in plum.
+ */
+const TAB_FLAVOURS: Record<string, Flavour | undefined> = {
+  FavouritesTab: 'berry',
+  ProfileTab: 'plum',
 };
 
 /**
@@ -70,7 +87,7 @@ export function FloatingTabBar({
               style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
             >
               <View style={[styles.pill, focused && styles.pillActive]}>
-                {focused ? <GradientFill /> : null}
+                {focused ? <GradientFill flavour={TAB_FLAVOURS[route.name]} /> : null}
                 <View>
                   <Icon
                     name={icons[route.name] ?? 'circle'}

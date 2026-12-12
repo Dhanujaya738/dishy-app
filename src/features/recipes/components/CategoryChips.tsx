@@ -4,9 +4,18 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { GradientRing } from '@/components/GradientFill';
 import { Skeleton } from '@/components/Skeleton';
-import { layout, radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+import {
+  flavourColors,
+  layout,
+  radius,
+  spacing,
+  useTheme,
+  useThemedStyles,
+  type ColorTokens,
+} from '@/theme';
 
 import type { Category } from '../types';
+import { categoryFlavour } from '../utils/categoryFlavour';
 
 type CategoryChipsProps = {
   categories: Category[] | undefined;
@@ -20,11 +29,13 @@ const SKELETON_TILES = 5;
 
 /**
  * Category filters as round photo tiles (like stories): a picture of the food
- * reads faster than a word. The selected one gets the sunset gradient ring and
- * a bold label, so it doesn't rely on colour alone.
+ * reads faster than a word. Each category has its own food colour (a soft
+ * tint behind the photo), and the selected one gets a ring and bold label in
+ * that colour, so it doesn't rely on colour alone.
  */
 export function CategoryChips({ categories, selected, onSelect }: CategoryChipsProps) {
   const styles = useThemedStyles(createStyles);
+  const { mode } = useTheme();
 
   return (
     <ScrollView
@@ -37,6 +48,8 @@ export function CategoryChips({ categories, selected, onSelect }: CategoryChipsP
       {categories
         ? categories.map(category => {
             const isSelected = category.name === selected;
+            const flavour = categoryFlavour(category.name);
+            const tint = flavourColors(flavour, mode);
             return (
               <Pressable
                 key={category.id}
@@ -47,8 +60,8 @@ export function CategoryChips({ categories, selected, onSelect }: CategoryChipsP
                 testID={`category-${category.name}`}
                 style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
               >
-                <GradientRing active={isSelected}>
-                  <View style={[styles.circle, isSelected && styles.circleSelected]}>
+                <GradientRing active={isSelected} flavour={flavour}>
+                  <View style={[styles.circle, { backgroundColor: tint.soft }]}>
                     {category.imageUrl ? (
                       <Image
                         source={{ uri: category.imageUrl }}
@@ -61,7 +74,8 @@ export function CategoryChips({ categories, selected, onSelect }: CategoryChipsP
                 </GradientRing>
                 <AppText
                   variant={isSelected ? 'bodyStrong' : 'caption'}
-                  color={isSelected ? 'primary' : 'textMuted'}
+                  color="textMuted"
+                  flavour={isSelected ? flavour : undefined}
                   numberOfLines={1}
                   style={styles.label}
                 >
@@ -95,7 +109,6 @@ const createStyles = (colors: ColorTokens) =>
       justifyContent: 'center',
       backgroundColor: colors.surfaceMuted,
     },
-    circleSelected: { backgroundColor: colors.primarySoft },
     // The API photos are 320 x 200 cut-outs.
     image: { width: TILE_SIZE - 6, height: (TILE_SIZE - 6) * 0.625 },
     label: { textAlign: 'center' },

@@ -62,6 +62,7 @@ export function ProfileScreen() {
       <View style={styles.card}>
         <SettingRow
           icon="heart"
+          flavour="berry"
           label="Saved recipes"
           onPress={() => navigation.navigate('FavouritesTab', { screen: 'Favourites' })}
           accessibilityHint={`${FAVOURITES_TEXT.count(savedCount)}. Opens your favourites`}
@@ -78,6 +79,7 @@ export function ProfileScreen() {
         <View style={styles.divider} />
         <SettingRow
           icon="moon"
+          flavour="plum"
           label="Dark mode"
           trailing={
             <Switch
