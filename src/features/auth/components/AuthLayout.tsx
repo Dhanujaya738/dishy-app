@@ -1,15 +1,16 @@
 import React from 'react';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
+import { GradientFill } from '@/components/GradientFill';
 import { Screen } from '@/components/Screen';
 import {
   ColorModeScope,
   layout,
-  radius,
+  shadows,
   spacing,
   useTheme,
   useThemedStyles,
@@ -20,8 +21,8 @@ import { FoodWall } from './FoodWall';
 
 // The same bowl as the app icon, so the first screen matches the home screen icon.
 const LOGO = require('@/assets/images/logo.png');
-const LOGO_SIZE = 30;
-/** How far above the title the photos fade out. The text itself always sits on solid colour. */
+const HERO_LOGO = 76;
+/** How far above the content the photos fade out. */
 const SCRIM_RISE = 170;
 
 type AuthLayoutProps = {
@@ -37,11 +38,10 @@ type AuthLayoutProps = {
 };
 
 /**
- * Shared look of Sign in and Sign up, like a film poster: a drifting wall of
- * food photos fills the top, fades out, and a calm serif headline (one accent
- * word in the brand colour) and the form sit on solid colour below it, so
- * the text is always clean and easy to read. Always dark, in both app themes, so the
- * photos glow instead of being washed out by a pale page.
+ * Shared look of Sign in and Sign up. Always dark, like a film poster: a
+ * drifting wall of food photos fills the top and fades into the page, the
+ * app icon sits in a gradient ring where they meet, and a centred headline
+ * and the form sit on solid colour below, so every word is easy to read.
  */
 export function AuthLayout(props: AuthLayoutProps) {
   return (
@@ -63,8 +63,31 @@ function AuthLayoutContent({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [before = '', after = ''] = title.split(accent);
-  // Photo space left clear above the title.
-  const photoSpace = Math.round(height * (compact ? 0.14 : 0.26));
+  // Photo space above the app icon.
+  const photoSpace = Math.round(height * (compact ? 0.2 : 0.36));
+
+  const heading = (
+    <View style={styles.heading}>
+      <Animated.View entering={FadeInDown.delay(150).duration(700)}>
+        <AppText
+          variant="display"
+          accessibilityRole="header"
+          style={[styles.title, styles.centered]}
+        >
+          {before}
+          <AppText variant="display" color="primary" style={styles.title}>
+            {accent}
+          </AppText>
+          {after}
+        </AppText>
+      </Animated.View>
+      <Animated.View entering={FadeInDown.delay(300).duration(700)}>
+        <AppText color="textMuted" style={[styles.subtitle, styles.centered]}>
+          {subtitle}
+        </AppText>
+      </Animated.View>
+    </View>
+  );
 
   return (
     <Screen
@@ -79,14 +102,8 @@ function AuthLayoutContent({
         </View>
       }
     >
-      <View style={[styles.top, { paddingTop: insets.top + spacing.md, minHeight: photoSpace }]}>
-        <View style={styles.brand} accessible accessibilityRole="header" accessibilityLabel="Dishy">
-          <Image source={LOGO} style={styles.logo} accessible={false} />
-          <AppText variant="subtitle" color="onScrim">
-            Dishy
-          </AppText>
-        </View>
-      </View>
+      {/* Photo space: grows so the content sits at the bottom on tall phones. */}
+      <View style={[styles.photoSpace, { minHeight: photoSpace }]} />
 
       <View style={styles.panel}>
         <View style={styles.scrim} pointerEvents="none">
@@ -103,24 +120,19 @@ function AuthLayoutContent({
           </Svg>
           <View style={styles.scrimSolid} />
         </View>
-
         <View style={styles.inner}>
-          <View style={styles.heading}>
-            <Animated.View entering={FadeInDown.delay(150).duration(700)}>
-              <AppText variant="display" accessibilityRole="header" style={styles.title}>
-                {before}
-                <AppText variant="display" color="primary" style={styles.title}>
-                  {accent}
-                </AppText>
-                {after}
-              </AppText>
-            </Animated.View>
-            <Animated.View entering={FadeInDown.delay(300).duration(700)}>
-              <AppText color="textMuted" style={styles.subtitle}>
-                {subtitle}
-              </AppText>
-            </Animated.View>
-          </View>
+          {/* The app icon in a gradient ring, sitting where the photos end. */}
+          <Animated.View
+            entering={FadeInUp.duration(700)}
+            style={styles.heroLogoRing}
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel="Dishy"
+          >
+            <GradientFill />
+            <Image source={LOGO} style={styles.heroLogo} accessible={false} />
+          </Animated.View>
+          {heading}
           {children}
         </View>
       </View>
@@ -130,41 +142,32 @@ function AuthLayoutContent({
 
 const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
-    // Grows to push the form to the bottom of the screen. Above the scrim, so
-    // the badge stays bright even when the scrim reaches it (sign-up).
-    top: {
-      flexGrow: 1,
-      paddingHorizontal: layout.screenGutter,
-      alignItems: 'flex-start',
-      zIndex: 1,
-    },
-    // Dark glass pill, readable on any photo.
-    brand: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      paddingLeft: spacing.xs,
-      paddingRight: spacing.md,
-      paddingVertical: spacing.xs,
-      borderRadius: radius.pill,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.glassBorder,
-      backgroundColor: colors.photoButton,
-    },
-    logo: { width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: radius.sm },
+    photoSpace: { flexGrow: 1 },
+    // Photos fade into the page; everything below is centred.
     panel: {
       paddingHorizontal: layout.screenGutter,
-      paddingTop: spacing.md,
       paddingBottom: spacing.lg,
     },
-    // Photos fade out above the title; solid page colour from the title down.
     scrim: { position: 'absolute', top: -SCRIM_RISE, left: 0, right: 0, bottom: 0 },
     // Overlaps the solid block by 2px so no seam line shows between them.
     scrimFade: { height: SCRIM_RISE + 2, marginBottom: -2 },
     scrimSolid: { flex: 1, backgroundColor: colors.background },
+    heroLogoRing: {
+      alignSelf: 'center',
+      width: HERO_LOGO + 8,
+      height: HERO_LOGO + 8,
+      borderRadius: (HERO_LOGO + 8) * 0.28,
+      marginTop: -(HERO_LOGO / 2) - spacing.xl,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+      ...shadows.raised,
+    },
+    heroLogo: { width: HERO_LOGO, height: HERO_LOGO, borderRadius: HERO_LOGO * 0.26 },
     // Forms stay a comfortable width on tablets instead of stretching edge to edge.
     inner: { gap: spacing.xl, width: '100%', maxWidth: 480, alignSelf: 'center' },
     heading: { gap: spacing.sm },
+    centered: { textAlign: 'center' },
     title: { fontSize: 40, lineHeight: 46, letterSpacing: -0.5 },
     subtitle: { fontSize: 16, lineHeight: 24 },
   });

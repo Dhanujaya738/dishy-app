@@ -18,7 +18,6 @@ import { spacing } from '@/theme';
 
 import { AuthFooterLink } from '../components/AuthFooterLink';
 import { AuthLayout } from '../components/AuthLayout';
-import { OrDivider } from '../components/OrDivider';
 import { AUTH_TEXT, DEMO_ACCOUNT } from '../constants';
 import { useAuth } from '../hooks/useAuth';
 import { signInSchema, type SignInForm } from '../validation/schemas';
@@ -85,8 +84,8 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
           control={control}
           name="username"
           label="Username"
+          hideLabel
           icon="user"
-          placeholder="e.g. emilys"
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="username"
@@ -100,6 +99,7 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
           control={control}
           name="password"
           label="Password"
+          hideLabel
           icon="lock"
           secure
           autoCapitalize="none"
@@ -120,7 +120,6 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
           fullWidth
           testID="signin-submit"
         />
-        <OrDivider />
         <Button
           title={AUTH_TEXT.demoButton}
           variant="secondary"
@@ -146,7 +145,7 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
 }
 
 const styles = StyleSheet.create({
-  fields: { gap: spacing.lg },
-  actions: { gap: spacing.lg },
+  fields: { gap: spacing.md },
+  actions: { gap: spacing.md },
   footer: { flex: 1, justifyContent: 'flex-end' },
 });

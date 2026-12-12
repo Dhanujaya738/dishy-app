@@ -15,6 +15,12 @@ import {
 
 export type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   label: string;
+  /**
+   * Show the label inside the empty field instead of above it. Only for short,
+   * obvious forms (sign in): screen readers still hear the label, and the icon
+   * keeps the field recognisable while typing.
+   */
+  hideLabel?: boolean;
   /** Shown under the field in red, and read out by screen readers. */
   error?: string;
   /** Helper text under the field when there is no error. */
@@ -31,6 +37,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> &
  */
 export function TextField({
   label,
+  hideLabel = false,
+  placeholder,
   error,
   hint,
   icon,
@@ -50,9 +58,11 @@ export function TextField({
 
   return (
     <View style={styles.container}>
-      <AppText variant="label" style={styles.label}>
-        {label}
-      </AppText>
+      {hideLabel ? null : (
+        <AppText variant="label" style={styles.label}>
+          {label}
+        </AppText>
+      )}
 
       <View style={[styles.field, borderStyle, !editable && styles.fieldDisabled]}>
         {icon ? <Icon name={icon} size={20} color={error ? 'error' : 'textMuted'} /> : null}
@@ -60,6 +70,7 @@ export function TextField({
           ref={ref}
           {...inputProps}
           editable={editable}
+          placeholder={hideLabel ? placeholder ?? label : placeholder}
           secureTextEntry={hidden}
           accessibilityLabel={label}
           accessibilityHint={error ?? hint}

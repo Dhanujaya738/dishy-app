@@ -55,7 +55,7 @@ export const AUTH_TEXT = {
   createAccountLink: 'Create an account',
   signUpTitle: 'Pull up a chair.',
   signUpAccent: 'chair',
-  signUpSubtitle: 'Create your free account. It takes less than a minute.',
+  signUpSubtitle: 'Create your free account in under a minute.',
   signUpButton: 'Create account',
   haveAccount: 'Already have an account?',
   signInLink: 'Sign in',
