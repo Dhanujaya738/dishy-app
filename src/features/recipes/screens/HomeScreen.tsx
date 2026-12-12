@@ -14,12 +14,13 @@ import {
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { EmptyState } from '@/components/EmptyState';
+import { Aurora, GradientRing } from '@/components/GradientFill';
 import { ErrorState } from '@/components/ErrorState';
 import { Screen } from '@/components/Screen';
 import { SearchBar } from '@/components/SearchBar';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { HomeScreenProps } from '@/navigation/types';
-import { layout, spacing, useTheme } from '@/theme';
+import { layout, radius, spacing, useTheme } from '@/theme';
 
 import {
   useGetCategoriesQuery,
@@ -36,6 +37,7 @@ import { getGreeting } from '../utils/getGreeting';
 
 const GRID_GAP = spacing.md;
 const SKELETON_CARDS = 6;
+const AURORA_HEIGHT = 460;
 const keyExtractor = (item: RecipeSummary) => item.id;
 
 export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
@@ -119,7 +121,9 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
     <View style={styles.header}>
       <View style={styles.greetingRow}>
         <View style={styles.greetingText}>
-          <AppText color="textMuted">{getGreeting()},</AppText>
+          <AppText variant="label" color="primary">
+            {getGreeting()},
+          </AppText>
           <AppText variant="display" accessibilityRole="header" numberOfLines={1}>
             {user?.firstName ?? 'friend'}
           </AppText>
@@ -132,7 +136,9 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
             accessibilityLabel="Open your profile"
             hitSlop={8}
           >
-            <Avatar name={`${user.firstName} ${user.lastName}`} imageUrl={user.image} size={52} />
+            <GradientRing>
+              <Avatar name={`${user.firstName} ${user.lastName}`} imageUrl={user.image} size={48} />
+            </GradientRing>
           </Pressable>
         ) : null}
       </View>
@@ -160,9 +166,23 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
       )}
 
       {sectionTitle ? (
-        <AppText variant="heading" accessibilityRole="header" testID="home-section-title">
-          {sectionTitle}
-        </AppText>
+        <View style={styles.sectionRow}>
+          <AppText
+            variant="title"
+            accessibilityRole="header"
+            testID="home-section-title"
+            style={styles.sectionTitle}
+          >
+            {sectionTitle}
+          </AppText>
+          {recipes && !query ? (
+            <View style={[styles.countPill, { backgroundColor: colors.primarySoft }]}>
+              <AppText variant="caption" color="primary">
+                {RECIPES_TEXT.recipeCount(recipes.length)}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -203,7 +223,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   };
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} backdrop={<Aurora height={AURORA_HEIGHT} />}>
       <FlatList
         ref={listRef}
         // Changing the column count needs a fresh list (React Native rule).
@@ -247,5 +267,12 @@ const styles = StyleSheet.create({
   greetingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   greetingText: { flex: 1, gap: spacing.xxs },
   row: { gap: GRID_GAP },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  sectionTitle: { flex: 1 },
+  countPill: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radius.pill,
+  },
   skeletonGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
 });

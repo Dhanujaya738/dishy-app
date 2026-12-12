@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { GradientFill } from '@/components/GradientFill';
+import { GradientFill, PhotoFade } from '@/components/GradientFill';
 import { Icon } from '@/components/Icon';
 import { Skeleton } from '@/components/Skeleton';
 import { SmartImage } from '@/components/SmartImage';
@@ -16,12 +16,20 @@ type RecipeOfTheDayCardProps = {
   onPress: (recipe: Recipe) => void;
 };
 
-const HERO_ASPECT_RATIO = 16 / 10;
+/** Nearly square: big enough to feel like a magazine cover. */
+const HERO_ASPECT_RATIO = 1.05;
+/** Width of the gradient frame around the card. */
+const FRAME = 2;
 
-/** Big photo card at the top of Home. Text sits on a dark band so it's readable on any photo. */
+/**
+ * The cover story of Home: a big photo framed in the sunset gradient, with
+ * the name in large serif type on a soft dark fade, so it's readable on any
+ * photo.
+ */
 export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps) {
   const styles = useThemedStyles(createStyles);
   const details = [recipe.area, recipe.category].filter(Boolean).join(' · ');
+  const counts = RECIPES_TEXT.summary(recipe.ingredients.length, recipe.steps.length);
 
   return (
     <Pressable
@@ -30,33 +38,39 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
       accessibilityLabel={`${RECIPES_TEXT.recipeOfTheDay}: ${recipe.name}`}
       accessibilityHint="Opens the recipe"
       testID="recipe-of-the-day"
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.frame, pressed && styles.pressed]}
     >
-      <SmartImage uri={recipe.imageUrl} style={styles.image} fallbackIconSize={40} />
-      <View style={styles.badge}>
-        <GradientFill />
-        <Icon name="sun" size={14} color="onGradient" />
-        <AppText variant="caption" color="onGradient">
-          {RECIPES_TEXT.recipeOfTheDay}
-        </AppText>
-      </View>
-      <View style={styles.band}>
-        <View style={styles.bandText}>
-          <AppText variant="heading" color="onScrim" numberOfLines={2}>
-            {recipe.name}
+      <GradientFill />
+      <View style={styles.card}>
+        <SmartImage uri={recipe.imageUrl} style={styles.image} fallbackIconSize={40} />
+        <PhotoFade edge="bottom" height="72%" strength={0.92} />
+        <View style={styles.badge}>
+          <Icon name="sun" size={14} color="onScrim" />
+          <AppText variant="caption" color="onScrim">
+            {RECIPES_TEXT.recipeOfTheDay}
           </AppText>
+        </View>
+        <View style={styles.caption}>
           {details ? (
-            <AppText variant="caption" color="onScrim">
-              {details}
+            <AppText variant="label" color="onScrim" style={styles.kicker}>
+              {details.toUpperCase()}
             </AppText>
           ) : null}
-        </View>
-        <View style={styles.cta}>
-          <GradientFill />
-          <AppText variant="label" color="onGradient">
-            {RECIPES_TEXT.tapToCook}
+          <AppText variant="display" color="onScrim" numberOfLines={2}>
+            {recipe.name}
           </AppText>
-          <Icon name="arrow-right" size={16} color="onGradient" />
+          <View style={styles.footer}>
+            <AppText variant="caption" color="onScrim" style={styles.counts}>
+              {counts}
+            </AppText>
+            <View style={styles.cta}>
+              <GradientFill />
+              <AppText variant="label" color="onGradient">
+                {RECIPES_TEXT.tapToCook}
+              </AppText>
+              <Icon name="arrow-right" size={16} color="onGradient" />
+            </View>
+          </View>
         </View>
       </View>
     </Pressable>
@@ -67,57 +81,67 @@ export function RecipeOfTheDaySkeleton() {
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.skeleton}>
-      <Skeleton height="100%" radius={radius.lg} />
+      <Skeleton height="100%" radius={radius.xl} />
     </View>
   );
 }
 
 const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
-    card: {
-      borderRadius: radius.lg,
+    frame: {
+      padding: FRAME,
+      borderRadius: radius.xl,
       overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: colors.gradientStart,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.gradientMiddle,
       ...shadows.raised,
     },
-    pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
+    card: {
+      borderRadius: radius.xl - FRAME,
+      overflow: 'hidden',
+      backgroundColor: colors.surface,
+    },
+    pressed: { opacity: 0.92, transform: [{ scale: 0.985 }] },
     image: { width: '100%', aspectRatio: HERO_ASPECT_RATIO },
     skeleton: { aspectRatio: HERO_ASPECT_RATIO },
+    // Dark glass pill, so it reads on bright photos too.
     badge: {
       position: 'absolute',
-      top: spacing.md,
-      left: spacing.md,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.xs,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      borderRadius: radius.pill,
-      overflow: 'hidden',
-      backgroundColor: colors.gradientStart,
-    },
-    band: {
-      position: 'absolute',
-      left: 0,
-      right: 0,
-      bottom: 0,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.md,
-      padding: spacing.lg,
-      backgroundColor: colors.scrimStrong,
-    },
-    bandText: { flex: 1, gap: spacing.xxs },
-    cta: {
+      top: spacing.lg,
+      left: spacing.lg,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.xs,
       paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm,
+      paddingVertical: spacing.xs,
+      borderRadius: radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.glassBorder,
+      backgroundColor: colors.photoButton,
+    },
+    caption: {
+      position: 'absolute',
+      left: spacing.xl,
+      right: spacing.xl,
+      bottom: spacing.xl,
+      gap: spacing.xs,
+    },
+    // Small spaced-out capitals above the name, like a magazine kicker.
+    kicker: { letterSpacing: 1.5, fontSize: 12 },
+    footer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      marginTop: spacing.sm,
+    },
+    counts: { flex: 1, opacity: 0.9 },
+    cta: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm + 2,
       borderRadius: radius.pill,
       overflow: 'hidden',
-      backgroundColor: colors.gradientStart,
+      backgroundColor: colors.gradientMiddle,
     },
   });

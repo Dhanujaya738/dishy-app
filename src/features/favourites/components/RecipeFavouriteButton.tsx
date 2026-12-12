@@ -9,7 +9,7 @@ import { FavouriteButton } from './FavouriteButton';
 
 type RecipeFavouriteButtonProps = {
   recipe: RecipeSummary;
-  variant?: 'card' | 'bar';
+  variant?: 'card' | 'overlay' | 'bar';
 };
 
 /**

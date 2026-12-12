@@ -27,8 +27,12 @@ import { FAVOURITES_TEXT } from '../constants';
 type FavouriteButtonProps = {
   saved: boolean;
   onPress: () => void;
-  /** `card`: round heart on a recipe photo. `bar`: "Save" / "Saved" button with a label. */
-  variant?: 'card' | 'bar';
+  /**
+   * `card`: round heart on a plain surface. `overlay`: round heart in a dark
+   * glass circle, for sitting on top of a photo. `bar`: "Save" / "Saved"
+   * button with a label.
+   */
+  variant?: 'card' | 'overlay' | 'bar';
   /** Used for the screen-reader label on the round version. */
   recipeName: string;
   testID?: string;
@@ -72,7 +76,8 @@ export function FavouriteButton({
     transform: [{ scale: 0.6 + burst.value }],
   }));
 
-  const iconSize = variant === 'card' ? 20 : 22;
+  const iconSize = variant === 'bar' ? 22 : 20;
+  const idleColor = variant === 'overlay' ? colors.onScrim : colors.text;
   const heart = (
     <View style={styles.heartBox}>
       <Animated.View pointerEvents="none" style={[styles.ring, ringStyle]} />
@@ -83,7 +88,7 @@ export function FavouriteButton({
         <Ionicons
           name={saved ? 'heart' : 'heart-outline'}
           size={iconSize}
-          color={saved ? colors.accent : colors.text}
+          color={saved ? colors.accent : idleColor}
           accessible={false}
           importantForAccessibility="no"
         />
@@ -119,7 +124,11 @@ export function FavouriteButton({
       // 36 dp circle + 6 dp on each side = the 48 dp minimum touch target.
       hitSlop={6}
       testID={testID}
-      style={({ pressed }) => [styles.round, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.round,
+        variant === 'overlay' && styles.overlay,
+        pressed && styles.pressed,
+      ]}
     >
       {heart}
     </Pressable>
@@ -169,6 +178,13 @@ const createStyles = (colors: ColorTokens) =>
       justifyContent: 'center',
       backgroundColor: colors.surface,
       ...shadows.card,
+    },
+    overlay: {
+      backgroundColor: colors.photoButton,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.glassBorder,
+      shadowOpacity: 0,
+      elevation: 0,
     },
     bar: {
       minHeight: layout.minTouchTarget,

@@ -11,6 +11,7 @@ export const RECIPES_TEXT = {
   recipeOfTheDay: 'Recipe of the day',
   tapToCook: 'Tap to cook',
   popularIn: (category: string) => `Popular in ${category}`,
+  recipeCount: (count: number) => (count === 1 ? '1 recipe' : `${count} recipes`),
   resultsFor: (query: string, count: number) => `Results for "${query}" (${count})`,
   noResultsTitle: 'No recipes found',
   noResultsMessage: (query: string) =>
