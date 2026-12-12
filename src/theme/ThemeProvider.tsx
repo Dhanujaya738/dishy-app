@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { useColorScheme } from 'react-native';
 
 import { darkColors, lightColors, type ColorTokens } from './colors';
+import { flavourColors, type Flavour, type FlavourColors } from './flavours';
 
 export type ColorMode = 'light' | 'dark';
 /** What the user picked on the Profile screen. 'system' follows the phone setting. */
@@ -99,4 +100,10 @@ export function useTheme(): ThemeContextValue {
 export function useThemedStyles<T>(factory: (colors: ColorTokens) => T): T {
   const { colors } = useTheme();
   return useMemo(() => factory(colors), [factory, colors]);
+}
+
+/** The colours of one flavour (see flavours.ts) in the current theme. */
+export function useFlavour(flavour: Flavour): FlavourColors {
+  const { mode } = useTheme();
+  return useMemo(() => flavourColors(flavour, mode), [flavour, mode]);
 }

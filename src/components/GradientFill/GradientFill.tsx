@@ -2,16 +2,28 @@ import React, { useId } from 'react';
 import { StyleSheet } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { useTheme } from '@/theme';
+import { flavourColors, useTheme, type Flavour } from '@/theme';
 
 /**
- * The sunset brand gradient (ember -> raspberry -> violet), drawn behind its
+ * The sunset brand gradient (ember -> raspberry -> violet), or one of the
+ * food "flavour" gradients (see theme/flavours.ts), drawn behind its
  * parent's content.
  * Put it first inside a View with `overflow: 'hidden'` and a border radius;
  * it fills the whole parent and ignores touches.
  */
-export function GradientFill() {
-  const { colors } = useTheme();
+export function GradientFill({ flavour }: { flavour?: Flavour } = {}) {
+  const { colors, mode } = useTheme();
+  const tint = flavour ? flavourColors(flavour, mode) : null;
+  const stops: Array<[number, string]> = tint
+    ? [
+        [0, tint.from],
+        [1, tint.to],
+      ]
+    : [
+        [0, colors.gradientStart],
+        [0.5, colors.gradientMiddle],
+        [1, colors.gradientEnd],
+      ];
   // Every gradient needs its own id, or two buttons on one screen would share one.
   const id = `sunset-${useId().replace(/:/g, '')}`;
 
@@ -19,9 +31,9 @@ export function GradientFill() {
     <Svg style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={colors.gradientStart} />
-          <Stop offset="0.5" stopColor={colors.gradientMiddle} />
-          <Stop offset="1" stopColor={colors.gradientEnd} />
+          {stops.map(([offset, color]) => (
+            <Stop key={offset} offset={offset} stopColor={color} />
+          ))}
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />

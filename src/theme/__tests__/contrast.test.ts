@@ -1,4 +1,5 @@
 import { darkColors, lightColors, type ColorTokens } from '../colors';
+import { FLAVOURS, flavourColors } from '../flavours';
 import { contrastRatio, hexToRgb, WCAG_AA_NORMAL_TEXT } from '../contrast';
 
 describe('contrastRatio', () => {
@@ -59,5 +60,23 @@ describe.each([
     expect(contrastRatio(colors[foreground], colors[background])).toBeGreaterThanOrEqual(
       WCAG_AA_NORMAL_TEXT,
     );
+  });
+});
+
+describe.each([
+  ['light', 'light', lightColors],
+  ['dark', 'dark', darkColors],
+] as const)('flavour colours, %s theme', (_name, mode, colors) => {
+  test.each(FLAVOURS)('%s text is readable on the page, cards and its own tint', flavour => {
+    const { text, soft } = flavourColors(flavour, mode);
+    for (const background of [colors.background, colors.surface, soft]) {
+      expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+    }
+  });
+
+  test.each(FLAVOURS)('white text passes on both ends of the %s gradient', flavour => {
+    const { from, to } = flavourColors(flavour, mode);
+    expect(contrastRatio('#FFFFFF', from)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+    expect(contrastRatio('#FFFFFF', to)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
   });
 });

@@ -1,4 +1,5 @@
 export { darkColors, lightColors, type ColorTokens } from './colors';
+export { FLAVOURS, flavourColors, type Flavour, type FlavourColors } from './flavours';
 export { layout } from './layout';
 export { radius, type RadiusToken } from './radius';
 export { shadows, type ShadowToken } from './shadows';
@@ -11,4 +12,5 @@ export {
   useThemedStyles,
   type ColorMode,
   type ThemePreference,
+  useFlavour,
 } from './ThemeProvider';
