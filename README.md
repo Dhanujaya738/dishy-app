@@ -30,7 +30,7 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
   - A **sticky Save + Share bar** at the bottom.
 - **Favourites:**
   - Save with an **animated heart** (Reanimated + haptics), from the grid or from the details screen.
-  - Favourites are stored on the phone (MMKV), so the tab works offline.
+  - Favourites are stored on the phone (MMKV), so the tab works offline. Each account has its own list, so a second person signing in on the same phone never sees the first person's favourites.
   - A tab badge shows the count, and a snackbar with **Undo** appears when you remove one.
 - **Share & deep link (the twist):**
   - A share sheet offers **Share link** (the phone's share menu) or **Show QR code**, which another phone can scan.
@@ -40,6 +40,7 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
   - Skeleton loaders while content loads.
   - "No connection" and timeout messages with **Try again**.
   - "No recipes found" with **Clear search**, and "We couldn't find that recipe" for bad links.
+- **"Midnight Gold" look:** near-black and champagne backgrounds, gold-to-amber gradients on the main buttons, selected chips and the recipe of the day, an ember-red heart, and Fraunces display titles. Photos load at a size that stays sharp on the card they fill.
 - **Light and dark mode** follow the system. You can also switch it with the dark mode toggle on the Profile tab, and the choice is remembered.
 - **Accessibility:**
   - Labels, roles and states on every control, and touch targets of at least 48 dp.
@@ -210,6 +211,17 @@ I used **RTK Query for server data** and **redux-saga for multi-step side effect
 5. **zod schemas are the single source of validation.** The same schema drives react-hook-form errors and the TypeScript form types, so the rules and the types can't drift apart.
 6. **Feature-based folders with an `@/` alias.** Everything for one feature (screens, state, sagas, tests, wording) lives together, which made each day's work touch one folder instead of five.
 
+## Security
+
+- **Tokens** live only in the Keychain / Android Keystore (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), never in MMKV or AsyncStorage. Logging out deletes them.
+- **The login token only goes to DummyJSON.** TheMealDB has its own RTK Query slice without an auth header.
+- **Links from the API are checked before use.** Photo links must be `https://`, and the video button only opens real `https://youtube.com` / `youtu.be` links, so a bad API value can't make the app open `intent://`, `javascript:` or another site.
+- **Deep links** only accept a numeric recipe id; anything else is ignored.
+- **Stored data is never trusted:** everything read from MMKV is shape-checked, and broken entries are dropped instead of crashing the app.
+- **Per-account data:** favourites are saved per user and leave memory on logout.
+- **Android:** `allowBackup="false"` (app data isn't copied into cloud backups), and plain `http` is blocked in release builds.
+- **No secrets in the repo:** both APIs are public, release signing keys are read from `~/.gradle/gradle.properties`, and `*.keystore` / `*.jks` are gitignored.
+
 ## How share & deep link works
 
 1. **Building the link.** `features/sharing/utils/recipeLink.ts` builds `dishy://recipe/<id>` and parses it back. Ids must be digits only, so a broken link can't open a random screen. It has 27 unit tests.
@@ -249,10 +261,10 @@ yarn test        # all Jest tests
 yarn validate    # typecheck + lint + tests
 ```
 
-- **Unit tests:** link builder/parser, `mapMeal`, step splitting, recipe of the day, greeting, zod schemas, error messages, colour contrast, storage wrappers.
-- **Saga tests:** login, sign-up, session restore (including token refresh and offline), favourites load/save.
+- **Unit tests:** link builder/parser, `mapMeal` (including rejecting unsafe links), step splitting, recipe of the day, greeting, zod schemas, error messages, colour contrast, storage wrappers.
+- **Saga tests:** login, sign-up, session restore (including token refresh and offline), favourites load/save per account.
 - **Component and flow tests** (React Native Testing Library with a mocked `fetch`):
-  - Sign-in validation, Home search and errors, recipe details, Favourites with Undo.
+  - Sign-in validation and demo sign-in, Home search and errors ("Try again" reloads all of Home), recipe details, Favourites with Undo, Profile and the log-out sheet.
   - The share sheet.
   - Deep links: signed-in, signed-out, cold start and app already open.
 - **End to end:** Maestro flows in `e2e/flows/` for login, favourites and deep links.
@@ -265,4 +277,5 @@ The pre-commit hook runs ESLint, Prettier and the typecheck on every commit.
 - Login and users: [DummyJSON](https://dummyjson.com)
 - Fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Inter](https://fonts.google.com/specimen/Inter), SIL Open Font License (see `docs/licenses/`)
 - Icons: [Feather](https://feathericons.com) via `@react-native-vector-icons/feather`
+- App icon: drawn for Dishy with a small Python script (`scripts/make_icon.py`)
 - AI use is described in [AI_USAGE.md](AI_USAGE.md).
