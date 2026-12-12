@@ -1,68 +1,55 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
-import { GradientRing } from '@/components/GradientFill';
-import { radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+import { layout, radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+
+import { FoodWall } from './FoodWall';
 
 // The same bowl as the app icon, so the first screen matches the home screen icon.
 const LOGO = require('@/assets/images/logo.png');
-const LOGO_SIZE = 40;
-
-/**
- * Three dishes floating above the title, a taste of what's inside. They are
- * TheMealDB's category cut-outs; if they can't load (offline) the plain
- * circles still look fine.
- */
-const DISHES = [
-  { key: 'pasta', size: 64, url: 'https://www.themealdb.com/images/category/pasta.png' },
-  { key: 'dessert', size: 84, url: 'https://www.themealdb.com/images/category/dessert.png' },
-  { key: 'seafood', size: 64, url: 'https://www.themealdb.com/images/category/seafood.png' },
-];
+const LOGO_SIZE = 28;
 
 type AuthHeaderProps = {
   title: string;
   subtitle: string;
+  /** Smaller food wall, for the longer sign-up form. */
+  compact?: boolean;
 };
 
-/** Brand mark, a little plate of dishes and the screen title, shared by Sign in and Sign up. */
-export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
+/**
+ * Top of Sign in and Sign up: a drifting wall of food photos that runs edge
+ * to edge under the status bar, the Dishy badge on top of it, and a big serif
+ * title where the photos melt into the page.
+ */
+export function AuthHeader({ title, subtitle, compact = false }: AuthHeaderProps) {
   const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const wallHeight = Math.round(height * (compact ? 0.26 : 0.36)) + insets.top;
 
   return (
     <View style={styles.container}>
-      <View style={styles.brand} accessible accessibilityRole="header" accessibilityLabel="Dishy">
-        <Image source={LOGO} style={styles.logo} accessible={false} />
-        <AppText variant="title" color="primary">
-          Dishy
-        </AppText>
-      </View>
-
-      <View style={styles.dishes} importantForAccessibility="no-hide-descendants">
-        {DISHES.map((dish, index) => {
-          const middle = index === 1;
-          const plate = (
-            <View style={[styles.plate, { width: dish.size, height: dish.size }]}>
-              <Image
-                source={{ uri: dish.url }}
-                style={{ width: dish.size * 0.9, height: dish.size * 0.9 * 0.625 }}
-                resizeMode="contain"
-                accessible={false}
-              />
+      <View style={styles.bleed}>
+        <FoodWall height={wallHeight} topInset={insets.top}>
+          <View style={styles.brandRow}>
+            <View
+              style={styles.brand}
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel="Dishy"
+            >
+              <Image source={LOGO} style={styles.logo} accessible={false} />
+              <AppText variant="subtitle" color="onScrim">
+                Dishy
+              </AppText>
             </View>
-          );
-          return (
-            <View key={dish.key} style={[styles.dish, middle ? styles.middle : styles.side]}>
-              <GradientRing active={middle} thickness={2.5} gap={3}>
-                {plate}
-              </GradientRing>
-            </View>
-          );
-        })}
+          </View>
+        </FoodWall>
       </View>
-
       <View style={styles.text}>
-        <AppText variant="display" accessibilityRole="header">
+        <AppText variant="display" accessibilityRole="header" style={styles.title}>
           {title}
         </AppText>
         <AppText color="textMuted">{subtitle}</AppText>
@@ -73,21 +60,25 @@ export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
 
 const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
-    container: { gap: spacing.xl },
-    brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    logo: { width: LOGO_SIZE, height: LOGO_SIZE },
-    text: { gap: spacing.xs },
-    dishes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-    dish: { borderRadius: radius.pill },
-    // The side plates tuck behind the middle one.
-    side: { marginHorizontal: -spacing.md, opacity: 0.95 },
-    middle: { zIndex: 1, elevation: 2 },
-    plate: {
-      borderRadius: radius.pill,
+    container: { gap: spacing.xs },
+    // Cancel the screen's padding so the photos reach every edge.
+    bleed: { marginHorizontal: -layout.screenGutter, marginTop: -spacing.lg },
+    brandRow: { paddingHorizontal: layout.screenGutter, flexDirection: 'row' },
+    // Dark glass pill, readable on any photo.
+    brand: {
+      flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
+      gap: spacing.sm,
+      paddingLeft: spacing.xs,
+      paddingRight: spacing.md,
+      paddingVertical: spacing.xs,
+      borderRadius: radius.pill,
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-      backgroundColor: colors.surface,
+      borderColor: colors.glassBorder,
+      backgroundColor: colors.photoButton,
     },
+    logo: { width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: radius.sm },
+    // Pulled up so the title sits where the photos fade into the page.
+    text: { gap: spacing.xs, marginTop: -spacing.xxxl - spacing.md },
+    title: { fontSize: 38, lineHeight: 44 },
   });

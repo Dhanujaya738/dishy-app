@@ -45,13 +45,13 @@ export const AUTH_NOTICES = {
 } as const;
 
 export const AUTH_TEXT = {
-  signInTitle: 'Welcome back',
+  signInTitle: 'Cook something wonderful tonight',
   signInSubtitle: 'Sign in to discover recipes and keep your favourites.',
   signInButton: 'Sign in',
   demoButton: 'Use demo account',
   noAccount: 'New to Dishy?',
   createAccountLink: 'Create an account',
-  signUpTitle: 'Create your account',
+  signUpTitle: 'Join Dishy',
   signUpSubtitle: 'It takes less than a minute.',
   signUpButton: 'Create account',
   haveAccount: 'Already have an account?',

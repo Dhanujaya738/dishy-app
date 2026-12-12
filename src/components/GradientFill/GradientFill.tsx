@@ -35,6 +35,8 @@ type PhotoFadeProps = {
   height: number | `${number}%`;
   /** Opacity of the dark edge, 0-1. */
   strength?: number;
+  /** Fade colour. Dark by default; pass the screen background to melt a photo into the page. */
+  color?: string;
 };
 
 /**
@@ -45,7 +47,7 @@ type PhotoFadeProps = {
  * (Some phones, like Xiaomi's HyperOS, tint the status bar icons by what is
  * under them, so a bright photo would turn them dark without this.)
  */
-export function PhotoFade({ edge, height, strength = 0.5 }: PhotoFadeProps) {
+export function PhotoFade({ edge, height, strength = 0.5, color = '#0A0612' }: PhotoFadeProps) {
   const id = `fade-${useId().replace(/:/g, '')}`;
   const top = edge === 'top';
 
@@ -57,9 +59,10 @@ export function PhotoFade({ edge, height, strength = 0.5 }: PhotoFadeProps) {
     >
       <Defs>
         <LinearGradient id={id} x1="0" y1={top ? '0' : '1'} x2="0" y2={top ? '1' : '0'}>
-          <Stop offset="0" stopColor="#0A0612" stopOpacity={strength} />
-          <Stop offset="0.55" stopColor="#0A0612" stopOpacity={strength * 0.45} />
-          <Stop offset="1" stopColor="#0A0612" stopOpacity={0} />
+          <Stop offset="0" stopColor={color} stopOpacity={strength} />
+          <Stop offset="0.3" stopColor={color} stopOpacity={strength * 0.85} />
+          <Stop offset="0.65" stopColor={color} stopOpacity={strength * 0.35} />
+          <Stop offset="1" stopColor={color} stopOpacity={0} />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />

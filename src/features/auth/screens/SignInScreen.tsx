@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
-import { Aurora } from '@/components/GradientFill';
 import { Screen } from '@/components/Screen';
 import { FormTextField } from '@/components/TextField';
 import { SHARING_TEXT } from '@/features/sharing/constants';
@@ -59,8 +58,8 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
     <Screen
       scrollable
       keyboardAvoiding
-      backdrop={<Aurora height={420} />}
-      edges={['top', 'bottom', 'left', 'right']}
+      edges={['bottom', 'left', 'right']}
+      lightStatusBar
       contentStyle={styles.content}
     >
       <AuthHeader title={AUTH_TEXT.signInTitle} subtitle={AUTH_TEXT.signInSubtitle} />

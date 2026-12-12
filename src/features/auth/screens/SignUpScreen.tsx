@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
-import { Aurora } from '@/components/GradientFill';
 import { Screen } from '@/components/Screen';
 import { FormTextField } from '@/components/TextField';
 import type { AuthScreenProps } from '@/navigation/types';
@@ -56,11 +55,11 @@ export function SignUpScreen({ navigation }: AuthScreenProps<'SignUp'>) {
     <Screen
       scrollable
       keyboardAvoiding
-      backdrop={<Aurora height={420} />}
-      edges={['top', 'bottom', 'left', 'right']}
+      edges={['bottom', 'left', 'right']}
+      lightStatusBar
       contentStyle={styles.content}
     >
-      <AuthHeader title={AUTH_TEXT.signUpTitle} subtitle={AUTH_TEXT.signUpSubtitle} />
+      <AuthHeader title={AUTH_TEXT.signUpTitle} subtitle={AUTH_TEXT.signUpSubtitle} compact />
 
       {error ? (
         <Banner tone="error" message={error} onDismiss={clearError} testID="signup-error" />
