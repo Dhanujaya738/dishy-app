@@ -9,7 +9,7 @@ import { RecipeFavouriteButton } from '@/features/favourites/components/RecipeFa
 import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import type { RecipeSummary } from '../types';
-import { mealThumbnailUrl } from '../utils/mapMeal';
+import { mealImageUrl } from '../utils/mapMeal';
 
 type RecipeCardProps = {
   recipe: RecipeSummary;
@@ -40,7 +40,7 @@ export const RecipeCard = memo(function RecipeCardInner({
         testID={`recipe-card-${recipe.id}`}
         style={({ pressed }) => [styles.card, styles.fill, pressed && styles.pressed]}
       >
-        <SmartImage uri={mealThumbnailUrl(recipe.imageUrl)} style={styles.image} />
+        <SmartImage uri={mealImageUrl(recipe.imageUrl, 'large')} style={styles.image} />
         <View style={styles.body}>
           <AppText variant="bodyStrong" numberOfLines={2}>
             {recipe.name}

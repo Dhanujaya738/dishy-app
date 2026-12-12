@@ -5,7 +5,7 @@ import { AppText } from '@/components/AppText';
 import { SmartImage } from '@/components/SmartImage';
 import { Tag } from '@/components/Tag';
 import type { RecipeSummary } from '@/features/recipes/types';
-import { mealThumbnailUrl } from '@/features/recipes/utils/mapMeal';
+import { mealImageUrl } from '@/features/recipes/utils/mapMeal';
 import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import { RecipeFavouriteButton } from './RecipeFavouriteButton';
@@ -35,7 +35,7 @@ export const FavouriteRow = memo(function FavouriteRowInner({
         testID={`favourite-row-${recipe.id}`}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
-        <SmartImage uri={mealThumbnailUrl(recipe.imageUrl)} style={styles.thumb} />
+        <SmartImage uri={mealImageUrl(recipe.imageUrl, 'medium')} style={styles.thumb} />
         <View style={styles.text}>
           <AppText variant="bodyStrong" numberOfLines={2}>
             {recipe.name}

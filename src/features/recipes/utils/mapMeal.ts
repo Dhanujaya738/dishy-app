@@ -18,17 +18,44 @@ function clean(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
+const HTTPS_URL = /^https:\/\/[^\s"'<>]+$/i;
+const YOUTUBE_URL = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i;
+
+/**
+ * Links from the API are opened or loaded by the app, so they are checked
+ * first: only https, and the video link must really be YouTube. Anything
+ * else (http, intent://, javascript:, another site) is dropped.
+ */
+export function safeHttpsUrl(value: string | null | undefined): string | null {
+  const url = clean(value);
+  return url && HTTPS_URL.test(url) ? url : null;
+}
+
+export function safeYoutubeUrl(value: string | null | undefined): string | null {
+  const url = clean(value);
+  return url && YOUTUBE_URL.test(url) ? url : null;
+}
+
 /** TheMealDB serves a small ingredient picture for every ingredient name. */
 export function ingredientImageUrl(name: string): string {
   return `${INGREDIENT_IMAGE_BASE}/${encodeURIComponent(name)}-Small.png`;
 }
 
 /**
- * TheMealDB can resize meal photos: "/small" (~250 px) for grid cards keeps
- * lists light; details use the full image.
+ * TheMealDB serves each meal photo in a few sizes: /small 150 px, /medium
+ * 350 px, /large 500 px, and the original at 700 px. Pick the smallest one
+ * that is still sharp where it is drawn (a phone shows ~2.75 px per dp):
+ * - medium: list thumbnails up to ~120 dp
+ * - large: grid cards (~180 dp wide on a phone)
+ * - full: the hero card and the details header (screen wide)
  */
-export function mealThumbnailUrl(imageUrl: string | null): string | null {
-  return imageUrl ? `${imageUrl}/small` : null;
+export type MealImageSize = 'medium' | 'large' | 'full';
+
+export function mealImageUrl(imageUrl: string | null, size: MealImageSize): string | null {
+  if (!imageUrl) {
+    return null;
+  }
+  return size === 'full' ? imageUrl : `${imageUrl}/${size}`;
 }
 
 /** strIngredient1..20 + strMeasure1..20 → a clean list, skipping the empty slots. */
@@ -61,12 +88,12 @@ export function mapMeal(meal: MealDto): Recipe {
     name: meal.strMeal.trim(),
     category: clean(meal.strCategory),
     area: clean(meal.strArea),
-    imageUrl: clean(meal.strMealThumb),
+    imageUrl: safeHttpsUrl(meal.strMealThumb),
     tags: mapTags(meal.strTags),
     ingredients: mapIngredients(meal),
     steps: splitSteps(meal.strInstructions),
-    youtubeUrl: clean(meal.strYoutube),
-    sourceUrl: clean(meal.strSource),
+    youtubeUrl: safeYoutubeUrl(meal.strYoutube),
+    sourceUrl: safeHttpsUrl(meal.strSource),
   };
 }
 
@@ -75,7 +102,7 @@ export function mapMealSummary(meal: MealSummaryDto, category: string | null): R
   return {
     id: meal.idMeal,
     name: meal.strMeal.trim(),
-    imageUrl: clean(meal.strMealThumb),
+    imageUrl: safeHttpsUrl(meal.strMealThumb),
     category,
   };
 }
