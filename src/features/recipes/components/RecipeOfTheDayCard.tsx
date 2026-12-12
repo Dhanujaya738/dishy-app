@@ -50,9 +50,10 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
         />
         <PhotoFade edge="bottom" height="72%" strength={0.92} />
         <View style={styles.badge}>
-          <Icon name="sun" size={14} color="onScrim" />
-          <AppText variant="caption" color="onScrim">
-            {RECIPES_TEXT.recipeOfTheDay}
+          <GradientFill />
+          <Icon name="sun" size={15} color="onGradient" />
+          <AppText variant="label" color="onGradient" style={styles.badgeText}>
+            {RECIPES_TEXT.recipeOfTheDay.toUpperCase()}
           </AppText>
         </View>
         <View style={styles.caption}>
@@ -108,7 +109,7 @@ const createStyles = (colors: ColorTokens) =>
     pressed: { opacity: 0.92, transform: [{ scale: 0.985 }] },
     image: { width: '100%', aspectRatio: HERO_ASPECT_RATIO },
     skeleton: { aspectRatio: HERO_ASPECT_RATIO },
-    // Dark glass pill, so it reads on bright photos too.
+    // Solid sunset-gradient pill: bold enough to stand out on any photo.
     badge: {
       position: 'absolute',
       top: spacing.lg,
@@ -117,12 +118,14 @@ const createStyles = (colors: ColorTokens) =>
       alignItems: 'center',
       gap: spacing.xs,
       paddingHorizontal: spacing.md,
-      paddingVertical: spacing.xs,
+      paddingVertical: spacing.xs + 2,
       borderRadius: radius.pill,
-      borderWidth: StyleSheet.hairlineWidth,
+      overflow: 'hidden',
+      borderWidth: 1,
       borderColor: colors.glassBorder,
-      backgroundColor: colors.photoButton,
+      ...shadows.raised,
     },
+    badgeText: { letterSpacing: 1.2, fontSize: 12 },
     caption: {
       position: 'absolute',
       left: spacing.xl,
