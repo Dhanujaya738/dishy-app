@@ -7,7 +7,7 @@ import { Platform, type ViewStyle } from 'react-native';
 const makeShadow = (elevation: number, opacity: number, blur: number, offsetY: number): ViewStyle =>
   Platform.select<ViewStyle>({
     ios: {
-      shadowColor: '#2A1B12',
+      shadowColor: '#08080C',
       shadowOpacity: opacity,
       shadowRadius: blur,
       shadowOffset: { width: 0, height: offsetY },

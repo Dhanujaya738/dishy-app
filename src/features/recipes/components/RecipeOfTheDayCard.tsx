@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { GradientFill } from '@/components/GradientFill';
 import { Icon } from '@/components/Icon';
 import { Skeleton } from '@/components/Skeleton';
 import { SmartImage } from '@/components/SmartImage';
@@ -33,8 +34,9 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
     >
       <SmartImage uri={recipe.imageUrl} style={styles.image} fallbackIconSize={40} />
       <View style={styles.badge}>
-        <Icon name="sun" size={14} color="onAccent" />
-        <AppText variant="caption" color="onAccent">
+        <GradientFill />
+        <Icon name="sun" size={14} color="onGradient" />
+        <AppText variant="caption" color="onGradient">
           {RECIPES_TEXT.recipeOfTheDay}
         </AppText>
       </View>
@@ -50,10 +52,11 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
           ) : null}
         </View>
         <View style={styles.cta}>
-          <AppText variant="label" color="onPrimary">
+          <GradientFill />
+          <AppText variant="label" color="onGradient">
             {RECIPES_TEXT.tapToCook}
           </AppText>
-          <Icon name="arrow-right" size={16} color="onPrimary" />
+          <Icon name="arrow-right" size={16} color="onGradient" />
         </View>
       </View>
     </Pressable>
@@ -74,6 +77,8 @@ const createStyles = (colors: ColorTokens) =>
     card: {
       borderRadius: radius.lg,
       overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: colors.gradientStart,
       backgroundColor: colors.surface,
       ...shadows.raised,
     },
@@ -90,7 +95,8 @@ const createStyles = (colors: ColorTokens) =>
       paddingHorizontal: spacing.sm,
       paddingVertical: spacing.xs,
       borderRadius: radius.pill,
-      backgroundColor: colors.accent,
+      overflow: 'hidden',
+      backgroundColor: colors.gradientStart,
     },
     band: {
       position: 'absolute',
@@ -111,6 +117,7 @@ const createStyles = (colors: ColorTokens) =>
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.sm,
       borderRadius: radius.pill,
-      backgroundColor: colors.primary,
+      overflow: 'hidden',
+      backgroundColor: colors.gradientStart,
     },
   });

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { GradientFill } from '@/components/GradientFill';
 import { radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 type ChipProps = {
@@ -12,8 +13,8 @@ type ChipProps = {
 };
 
 /**
- * A filter pill. The selected one is filled with the brand colour, so it's
- * obvious which filter is on (not just a thin outline).
+ * A filter pill. The selected one is filled with the gold brand gradient, so
+ * it's obvious which filter is on (not just a thin outline).
  */
 export function Chip({ label, selected, onPress, testID }: ChipProps) {
   const styles = useThemedStyles(createStyles);
@@ -32,7 +33,8 @@ export function Chip({ label, selected, onPress, testID }: ChipProps) {
         pressed && styles.pressed,
       ]}
     >
-      <AppText variant="label" color={selected ? 'onPrimary' : 'text'}>
+      {selected ? <GradientFill /> : null}
+      <AppText variant="label" color={selected ? 'onGradient' : 'text'}>
         {label}
       </AppText>
     </Pressable>
@@ -48,7 +50,12 @@ const createStyles = (colors: ColorTokens) =>
       borderRadius: radius.pill,
       borderWidth: 1,
     },
-    selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+    // overflow hidden clips the gradient to the pill shape.
+    selected: {
+      backgroundColor: colors.gradientStart,
+      borderColor: colors.gradientStart,
+      overflow: 'hidden',
+    },
     unselected: { backgroundColor: colors.surface, borderColor: colors.border },
     pressed: { opacity: 0.75 },
   });

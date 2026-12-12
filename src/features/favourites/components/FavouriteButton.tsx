@@ -83,7 +83,7 @@ export function FavouriteButton({
         <Ionicons
           name={saved ? 'heart' : 'heart-outline'}
           size={iconSize}
-          color={saved ? colors.primary : colors.text}
+          color={saved ? colors.accent : colors.text}
           accessible={false}
           importantForAccessibility="no"
         />
@@ -152,7 +152,7 @@ const createStyles = (colors: ColorTokens) =>
       height: 32,
       borderRadius: 16,
       borderWidth: 2,
-      borderColor: colors.primary,
+      borderColor: colors.accent,
     },
     dot: {
       position: 'absolute',

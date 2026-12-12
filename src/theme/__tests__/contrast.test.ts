@@ -7,11 +7,11 @@ describe('contrastRatio', () => {
   });
 
   test('same colour on itself is the minimum ratio of 1', () => {
-    expect(contrastRatio('#B93A1F', '#B93A1F')).toBeCloseTo(1, 5);
+    expect(contrastRatio('#7A5C14', '#7A5C14')).toBeCloseTo(1, 5);
   });
 
   test('argument order does not matter', () => {
-    expect(contrastRatio('#2A1B12', '#FFF8F2')).toBeCloseTo(contrastRatio('#FFF8F2', '#2A1B12'));
+    expect(contrastRatio('#17150F', '#FAF7F0')).toBeCloseTo(contrastRatio('#FAF7F0', '#17150F'));
   });
 
   test('rejects colours that are not 6-digit hex', () => {
@@ -33,6 +33,9 @@ const textPairs: Array<[keyof ColorTokens, keyof ColorTokens]> = [
   ['primary', 'surface'],
   ['primary', 'primarySoft'],
   ['onAccent', 'accent'],
+  // Main buttons and badges: dark text on both ends of the gold gradient.
+  ['onGradient', 'gradientStart'],
+  ['onGradient', 'gradientEnd'],
   ['error', 'background'],
   ['error', 'surface'],
   ['success', 'background'],

@@ -8,7 +8,7 @@
  */
 
 export type ColorTokens = {
-  /** Screen background (warm cream in light mode). */
+  /** Screen background (champagne white in light mode, near black in dark mode). */
   background: string;
   /** Cards, sheets, inputs. */
   surface: string;
@@ -19,7 +19,7 @@ export type ColorTokens = {
   text: string;
   textMuted: string;
 
-  /** Brand colour (paprika). Buttons, selected chips, links. */
+  /** Brand colour (gold). Text links, icons, outlines, selected chips, tab tint. */
   primary: string;
   primaryPressed: string;
   /** Text and icons drawn on top of `primary`. */
@@ -27,9 +27,15 @@ export type ColorTokens = {
   /** Soft tint of the brand colour, e.g. selected chip background. */
   primarySoft: string;
 
-  /** Saffron accent: badges and highlights only, never text on cream. */
+  /** Ember accent: the saved heart and its burst. */
   accent: string;
   onAccent: string;
+
+  /** Gold-to-amber gradient behind the main buttons and highlight badges. */
+  gradientStart: string;
+  gradientEnd: string;
+  /** Text and icons drawn on the gradient (dark, so it reads on both ends). */
+  onGradient: string;
 
   success: string;
   successSoft: string;
@@ -54,69 +60,77 @@ export type ColorTokens = {
 };
 
 export const lightColors: ColorTokens = {
-  background: '#FFF8F2',
+  background: '#FAF7F0',
   surface: '#FFFFFF',
-  surfaceMuted: '#F5EBE0',
-  border: '#E8D9C9',
+  surfaceMuted: '#F1ECE0',
+  border: '#E3DBC8',
 
-  text: '#2A1B12',
-  textMuted: '#6B5546',
+  text: '#17150F',
+  textMuted: '#5C5546',
 
-  primary: '#B93A1F',
-  primaryPressed: '#9A2F18',
+  primary: '#7A5C14',
+  primaryPressed: '#5F470E',
   onPrimary: '#FFFFFF',
-  primarySoft: '#FCE5DB',
+  primarySoft: '#F5ECD3',
 
-  accent: '#F2A541',
-  onAccent: '#2A1B12',
+  accent: '#C2410C',
+  onAccent: '#FFFFFF',
+
+  gradientStart: '#E9C46A',
+  gradientEnd: '#F4A261',
+  onGradient: '#17150F',
 
   success: '#2A7349',
   successSoft: '#E3F3E8',
   error: '#B42318',
   errorSoft: '#FDE4E1',
 
-  skeleton: '#EFE3D6',
-  skeletonHighlight: '#F9F1E9',
-  overlay: 'rgba(20, 12, 8, 0.45)',
-  scrim: 'rgba(20, 12, 8, 0.55)',
-  scrimStrong: 'rgba(20, 12, 8, 0.72)',
+  skeleton: '#EEE8DA',
+  skeletonHighlight: '#F8F4EA',
+  overlay: 'rgba(8, 8, 12, 0.5)',
+  scrim: 'rgba(8, 8, 12, 0.55)',
+  scrimStrong: 'rgba(8, 8, 12, 0.72)',
   onScrim: '#FFFFFF',
 
-  inverseSurface: '#2A1B12',
-  onInverseSurface: '#FFF8F2',
-  inversePrimary: '#FF8A65',
+  inverseSurface: '#17150F',
+  onInverseSurface: '#FAF7F0',
+  inversePrimary: '#E9C46A',
 };
 
 export const darkColors: ColorTokens = {
-  background: '#15100C',
-  surface: '#211912',
-  surfaceMuted: '#2C221A',
-  border: '#3B2F26',
+  background: '#0B0B0F',
+  surface: '#16161D',
+  surfaceMuted: '#1F1F28',
+  border: '#2C2C37',
 
-  text: '#F8EEE5',
-  textMuted: '#C2AE9E',
+  text: '#F5F1E8',
+  textMuted: '#ABA597',
 
-  primary: '#FF8A65',
-  primaryPressed: '#F0714A',
-  onPrimary: '#1F0E07',
-  primarySoft: '#3A2119',
+  primary: '#E9C46A',
+  primaryPressed: '#D4AE52',
+  onPrimary: '#17150F',
+  primarySoft: '#2B2516',
 
-  accent: '#F2A541',
-  onAccent: '#1F0E07',
+  accent: '#FF7A59',
+  onAccent: '#17150F',
+
+  gradientStart: '#E9C46A',
+  gradientEnd: '#F4A261',
+  onGradient: '#17150F',
 
   success: '#6FCF97',
-  successSoft: '#17301F',
+  successSoft: '#132A1E',
   error: '#FF8A80',
-  errorSoft: '#3D1A17',
+  errorSoft: '#3A1715',
 
-  skeleton: '#2C221A',
-  skeletonHighlight: '#3A2E25',
-  overlay: 'rgba(0, 0, 0, 0.6)',
+  skeleton: '#1C1C24',
+  skeletonHighlight: '#282832',
+  overlay: 'rgba(0, 0, 0, 0.65)',
   scrim: 'rgba(0, 0, 0, 0.55)',
   scrimStrong: 'rgba(0, 0, 0, 0.72)',
   onScrim: '#FFFFFF',
 
-  inverseSurface: '#F8EEE5',
-  onInverseSurface: '#2A1B12',
-  inversePrimary: '#B93A1F',
+  inverseSurface: '#F5F1E8',
+  onInverseSurface: '#17150F',
+  inversePrimary: '#7A5C14',
 };

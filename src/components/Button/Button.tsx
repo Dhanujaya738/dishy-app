@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { GradientFill } from '@/components/GradientFill';
 import { Icon, type IconName } from '@/components/Icon';
 import { layout, radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
@@ -24,7 +25,7 @@ export type ButtonProps = {
 };
 
 const contentColor: Record<ButtonVariant, keyof ColorTokens> = {
-  primary: 'onPrimary',
+  primary: 'onGradient',
   secondary: 'primary',
   ghost: 'primary',
 };
@@ -32,6 +33,7 @@ const contentColor: Record<ButtonVariant, keyof ColorTokens> = {
 /**
  * The one button used across the app. One component, three looks:
  * a new look is one more variant, not one more file (Session 2).
+ * The primary button is filled with the gold brand gradient.
  */
 export function Button({
   title,
@@ -66,6 +68,7 @@ export function Button({
         disabled && styles.disabled,
       ]}
     >
+      {variant === 'primary' ? <GradientFill /> : null}
       {loading ? (
         <ActivityIndicator size={26} color={styles.spinner.color} />
       ) : (
@@ -92,8 +95,9 @@ const createStyles = (colors: ColorTokens) => {
     },
     fullWidth: { alignSelf: 'stretch' },
     content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    primary: { backgroundColor: colors.primary },
-    primaryPressed: { backgroundColor: colors.primaryPressed },
+    // overflow hidden clips the gradient to the pill shape.
+    primary: { backgroundColor: colors.gradientStart, overflow: 'hidden' },
+    primaryPressed: { opacity: 0.85 },
     secondary: {
       backgroundColor: colors.surface,
       borderWidth: 1.5,
@@ -103,7 +107,7 @@ const createStyles = (colors: ColorTokens) => {
     ghost: { backgroundColor: 'transparent' },
     ghostPressed: { backgroundColor: colors.primarySoft },
     disabled: { opacity: 0.45 },
-    spinner: { color: colors.onPrimary },
+    spinner: { color: colors.onGradient },
   });
   return styles;
 };
