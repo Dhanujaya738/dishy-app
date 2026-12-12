@@ -74,10 +74,16 @@ describe('HomeScreen', () => {
   });
 
   it('shows a friendly offline message, and "Try again" brings the whole of Home back', async () => {
+    // Each request fails twice: the app quietly retries a dropped connection once.
+    const offlineThen = <T,>(response: T) => [
+      'network-error' as const,
+      'network-error' as const,
+      response,
+    ];
     mockMealDb({
-      [MEALDB_PATHS.filter]: ['network-error', ok({ meals: fixtureMealSummaries })],
-      [MEALDB_PATHS.categories]: ['network-error', ok({ categories: fixtureCategories })],
-      [MEALDB_PATHS.random]: ['network-error', ok({ meals: [fixtureMeal] })],
+      [MEALDB_PATHS.filter]: offlineThen(ok({ meals: fixtureMealSummaries })),
+      [MEALDB_PATHS.categories]: offlineThen(ok({ categories: fixtureCategories })),
+      [MEALDB_PATHS.random]: offlineThen(ok({ meals: [fixtureMeal] })),
     });
     await renderHome();
 
@@ -90,5 +96,17 @@ describe('HomeScreen', () => {
     // Not only the list: the category chips and the recipe of the day return too.
     expect(await screen.findByRole('button', { name: 'Beef' })).toBeTruthy();
     expect(await screen.findByTestId('recipe-of-the-day')).toBeTruthy();
+  });
+
+  it('a short connection drop is retried by itself, without an error', async () => {
+    mockMealDb({
+      [MEALDB_PATHS.filter]: ['network-error', ok({ meals: fixtureMealSummaries })],
+      [MEALDB_PATHS.categories]: ok({ categories: fixtureCategories }),
+      [MEALDB_PATHS.random]: ok({ meals: [fixtureMeal] }),
+    });
+    await renderHome();
+
+    expect(await screen.findByText('Chicken Handi', {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.queryByText('No connection')).toBeNull();
   });
 });

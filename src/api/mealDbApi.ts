@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
+import { retryOnNetworkError } from './retryOnNetworkError';
 import { API_TIMEOUT_MS, MEALDB_BASE_URL } from './config';
 
 /**
@@ -9,7 +10,9 @@ import { API_TIMEOUT_MS, MEALDB_BASE_URL } from './config';
  */
 export const mealDbApi = createApi({
   reducerPath: 'mealDbApi',
-  baseQuery: fetchBaseQuery({ baseUrl: MEALDB_BASE_URL, timeout: API_TIMEOUT_MS }),
+  baseQuery: retryOnNetworkError(
+    fetchBaseQuery({ baseUrl: MEALDB_BASE_URL, timeout: API_TIMEOUT_MS }),
+  ),
   keepUnusedDataFor: 600,
   endpoints: () => ({}),
 });
