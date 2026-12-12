@@ -43,7 +43,7 @@ describe('RecipeDetailScreen', () => {
     expect(await screen.findByTestId('recipe-title')).toHaveTextContent(
       'Teriyaki Chicken Casserole',
     );
-    expect(screen.getByTestId('recipe-summary')).toHaveTextContent('3 ingredients · 3 steps');
+    expect(screen.getByTestId('recipe-summary')).toHaveAccessibleName('3 ingredients · 3 steps');
     expect(screen.getByLabelText('Step 3. Bake for 35 minutes.')).toBeTruthy();
     expect(screen.getByTestId('recipe-video')).toBeTruthy();
   });

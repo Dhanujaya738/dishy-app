@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { GradientFill } from '@/components/GradientFill';
 import { radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 type StepItemProps = {
@@ -9,14 +10,15 @@ type StepItemProps = {
   text: string;
 };
 
-/** A numbered step: big number in a circle, then a short paragraph. */
+/** A numbered step: the number in a sunset-gradient circle, then a short paragraph. */
 export function StepItem({ number, text }: StepItemProps) {
   const styles = useThemedStyles(createStyles);
 
   return (
     <View style={styles.row} accessible accessibilityLabel={`Step ${number}. ${text}`}>
       <View style={styles.number}>
-        <AppText variant="label" color="primary">
+        <GradientFill />
+        <AppText variant="label" color="onGradient">
           {number}
         </AppText>
       </View>
@@ -34,7 +36,8 @@ const createStyles = (colors: ColorTokens) =>
       borderRadius: radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors.primarySoft,
+      overflow: 'hidden',
+      backgroundColor: colors.gradientMiddle,
     },
     text: { flex: 1, lineHeight: 24, paddingTop: spacing.xs },
   });

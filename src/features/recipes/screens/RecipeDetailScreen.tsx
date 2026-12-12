@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { FocusAwareStatusBar } from '@/components/FocusAwareStatusBar';
-import { TopScrim } from '@/components/GradientFill';
+import { GradientFill, PhotoFade } from '@/components/GradientFill';
+import { Icon, type IconName } from '@/components/Icon';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -17,7 +18,15 @@ import { Tag } from '@/components/Tag';
 import { RecipeFavouriteButton } from '@/features/favourites/components/RecipeFavouriteButton';
 import { ShareButton } from '@/features/sharing/components/ShareButton';
 import type { RecipeDetailScreenProps } from '@/navigation/types';
-import { layout, radius, spacing, useTheme, useThemedStyles, type ColorTokens } from '@/theme';
+import {
+  layout,
+  radius,
+  shadows,
+  spacing,
+  useTheme,
+  useThemedStyles,
+  type ColorTokens,
+} from '@/theme';
 
 import { useGetRecipeQuery } from '../api/recipes.api';
 import { IngredientRow } from '../components/IngredientRow';
@@ -143,8 +152,11 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
     extrapolate: 'clamp',
   });
 
-  const tags = [recipe.category, recipe.area, ...recipe.tags].filter(
-    (tag, index, all): tag is string => Boolean(tag) && all.indexOf(tag) === index,
+  const kicker = [recipe.category, recipe.area].filter(Boolean).join(' · ');
+  // Category and cuisine are already in the kicker; only the extra tags remain.
+  const extraTags = recipe.tags.filter(
+    (tag, index, all) =>
+      tag !== recipe.category && tag !== recipe.area && all.indexOf(tag) === index,
   );
 
   return (
@@ -167,24 +179,39 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
           }}
         >
           <SmartImage uri={recipe.imageUrl} style={styles.fill} fallbackIconSize={48} />
-          <TopScrim height={insets.top + TOP_SCRIM_EXTRA} />
+          <PhotoFade edge="top" height={insets.top + TOP_SCRIM_EXTRA} />
         </Animated.View>
 
         <View style={styles.sheet}>
           <View style={styles.titleBlock}>
+            {kicker ? (
+              <AppText variant="label" color="primary" style={styles.kicker}>
+                {kicker.toUpperCase()}
+              </AppText>
+            ) : null}
             <AppText variant="display" accessibilityRole="header" testID="recipe-title">
               {recipe.name}
             </AppText>
-            {tags.length > 0 ? (
+            <View
+              style={styles.stats}
+              accessible
+              accessibilityLabel={RECIPES_TEXT.summary(
+                recipe.ingredients.length,
+                recipe.steps.length,
+              )}
+              testID="recipe-summary"
+            >
+              <StatTile icon="shopping-bag" value={recipe.ingredients.length} label="Ingredients" />
+              <StatTile icon="list" value={recipe.steps.length} label="Steps" />
+              <StatTile icon="globe" value={recipe.area ?? '—'} label="Cuisine" />
+            </View>
+            {extraTags.length > 0 ? (
               <View style={styles.tags}>
-                {tags.map(tag => (
+                {extraTags.map(tag => (
                   <Tag key={tag} label={tag} />
                 ))}
               </View>
             ) : null}
-            <AppText color="textMuted" testID="recipe-summary">
-              {RECIPES_TEXT.summary(recipe.ingredients.length, recipe.steps.length)}
-            </AppText>
           </View>
 
           {recipe.youtubeUrl ? (
@@ -212,7 +239,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
                   {RECIPES_TEXT.ingredientsHint}
                 </AppText>
               </View>
-              <View style={styles.card}>
+              <View style={[styles.card, shadows.card]}>
                 {recipe.ingredients.map((ingredient, index) => (
                   <IngredientRow
                     key={`${ingredient.name}-${index}`}
@@ -242,14 +269,19 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
 
       {/* Always in reach, however far down the recipe you are. */}
       <View
-        style={styles.actionBar}
+        style={[
+          styles.actionDock,
+          { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs },
+        ]}
         onLayout={event => setActionBarHeight(Math.round(event.nativeEvent.layout.height))}
       >
-        <View style={styles.action}>
-          <RecipeFavouriteButton recipe={toSummary(recipe)} variant="bar" />
-        </View>
-        <View style={styles.action}>
-          <ShareButton recipe={recipe} />
+        <View style={styles.actionBar}>
+          <View style={styles.action}>
+            <RecipeFavouriteButton recipe={toSummary(recipe)} variant="bar" />
+          </View>
+          <View style={styles.action}>
+            <ShareButton recipe={recipe} />
+          </View>
         </View>
       </View>
 
@@ -258,6 +290,27 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
         style={[styles.statusBarBackground, { height: insets.top, opacity: statusBarBackground }]}
       />
       <BackButton onPress={onBack} topInset={insets.top} />
+    </View>
+  );
+}
+
+type StatTileProps = { icon: IconName; value: number | string; label: string };
+
+/** One fact about the recipe: a gradient icon, a big value and a small label. */
+function StatTile({ icon, value, label }: StatTileProps) {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <View style={[styles.stat, shadows.card]}>
+      <View style={styles.statIcon}>
+        <GradientFill />
+        <Icon name={icon} size={16} color="onGradient" />
+      </View>
+      <AppText variant="heading" numberOfLines={1}>
+        {value}
+      </AppText>
+      <AppText variant="caption" color="textMuted" numberOfLines={1}>
+        {label}
+      </AppText>
     </View>
   );
 }
@@ -319,14 +372,21 @@ const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
     content: { paddingBottom: spacing.xxl },
+    actionDock: {
+      paddingHorizontal: layout.screenGutter,
+      paddingTop: spacing.xs,
+      backgroundColor: colors.background,
+    },
+    // A floating rounded bar, matching the tab bar on the other screens.
     actionBar: {
       flexDirection: 'row',
-      gap: spacing.md,
-      paddingHorizontal: layout.screenGutter,
-      paddingVertical: spacing.sm,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.border,
+      gap: spacing.sm,
+      padding: spacing.sm,
+      borderRadius: radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
       backgroundColor: colors.surface,
+      ...shadows.raised,
     },
     action: { flex: 1 },
     statusBarBackground: {
@@ -348,6 +408,29 @@ const createStyles = (colors: ColorTokens) =>
       backgroundColor: colors.background,
     },
     titleBlock: { gap: spacing.md },
+    // Small spaced-out capitals above the name, like a magazine kicker.
+    kicker: { letterSpacing: 1.5, fontSize: 12, marginBottom: -spacing.xs },
+    stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+    stat: {
+      flex: 1,
+      alignItems: 'flex-start',
+      gap: spacing.xs,
+      padding: spacing.md,
+      borderRadius: radius.lg,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    statIcon: {
+      width: 32,
+      height: 32,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+      backgroundColor: colors.gradientMiddle,
+      marginBottom: spacing.xxs,
+    },
     tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     section: { gap: spacing.md },
     sectionHeader: { gap: spacing.xxs },
