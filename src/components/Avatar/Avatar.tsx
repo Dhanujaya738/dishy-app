@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { radius, useThemedStyles, type ColorTokens } from '@/theme';
+import { GradientFill } from '@/components/GradientFill';
+import { fontFamily, radius, useThemedStyles, type ColorTokens } from '@/theme';
 
 type AvatarProps = {
   name: string;
@@ -20,12 +21,21 @@ export function getInitials(name: string): string {
     .join('');
 }
 
-/** Profile photo with an initials fallback, so there is never an empty circle. */
+/**
+ * DummyJSON's `/icon/<name>/<size>` links are not photos but generated
+ * pattern icons, which clash with the rest of the design. Those are treated
+ * as "no photo", so the user gets the gradient monogram instead.
+ */
+export function isGeneratedIcon(url: string | undefined): boolean {
+  return Boolean(url && /^https:\/\/dummyjson\.com\/icon\//.test(url));
+}
+
+/** Profile photo, or the person's initials on the sunset gradient, so there is never an empty circle. */
 export function Avatar({ name, imageUrl, size = 48 }: AvatarProps) {
   const styles = useThemedStyles(createStyles);
   const [failed, setFailed] = useState(false);
   const circle = { width: size, height: size, borderRadius: radius.pill };
-  const showImage = Boolean(imageUrl) && !failed;
+  const showImage = Boolean(imageUrl) && !isGeneratedIcon(imageUrl) && !failed;
 
   return (
     <View
@@ -37,9 +47,15 @@ export function Avatar({ name, imageUrl, size = 48 }: AvatarProps) {
       {showImage ? (
         <Image source={{ uri: imageUrl }} style={circle} onError={() => setFailed(true)} />
       ) : (
-        <AppText variant="subtitle" color="primary" style={{ fontSize: size * 0.38 }}>
-          {getInitials(name)}
-        </AppText>
+        <>
+          <GradientFill />
+          <AppText
+            color="onGradient"
+            style={[styles.initials, { fontSize: size * 0.4, lineHeight: size * 0.5 }]}
+          >
+            {getInitials(name)}
+          </AppText>
+        </>
       )}
     </View>
   );
@@ -51,6 +67,7 @@ const createStyles = (colors: ColorTokens) =>
       alignItems: 'center',
       justifyContent: 'center',
       overflow: 'hidden',
-      backgroundColor: colors.primarySoft,
+      backgroundColor: colors.gradientMiddle,
     },
+    initials: { fontFamily: fontFamily.displayBold },
   });

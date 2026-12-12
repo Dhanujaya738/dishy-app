@@ -4,6 +4,7 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
+import { Aurora, GradientRing } from '@/components/GradientFill';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -36,20 +37,20 @@ export function ProfileScreen() {
   const fullName = `${user.firstName} ${user.lastName}`;
 
   return (
-    <Screen scrollable contentStyle={styles.content}>
+    <Screen scrollable contentStyle={styles.content} backdrop={<Aurora height={420} />}>
       <AppText variant="title" accessibilityRole="header">
         Profile
       </AppText>
 
       <View style={styles.identity}>
-        <View style={styles.avatarRing}>
-          <Avatar name={fullName} imageUrl={user.image} size={88} />
-        </View>
+        <GradientRing thickness={3} gap={4}>
+          <Avatar name={fullName} imageUrl={user.image} size={96} />
+        </GradientRing>
         <View style={styles.names}>
-          <AppText variant="heading" align="center">
+          <AppText variant="title" align="center">
             {fullName}
           </AppText>
-          <AppText color="textMuted" align="center">
+          <AppText variant="label" color="primary" align="center">
             @{user.username}
           </AppText>
           <AppText variant="caption" color="textMuted" align="center">
@@ -144,13 +145,6 @@ const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
     content: { gap: spacing.xl },
     identity: { alignItems: 'center', gap: spacing.md },
-    // A thin gold ring around the photo, in the brand colour.
-    avatarRing: {
-      padding: 3,
-      borderRadius: radius.pill,
-      borderWidth: 2,
-      borderColor: colors.gradientStart,
-    },
     trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
     divider: {
       height: StyleSheet.hairlineWidth,

@@ -5,6 +5,7 @@ import { useScrollToTop } from '@react-navigation/native';
 
 import { AppText } from '@/components/AppText';
 import { EmptyState } from '@/components/EmptyState';
+import { Aurora } from '@/components/GradientFill';
 import { Screen } from '@/components/Screen';
 import type { RecipeSummary } from '@/features/recipes/types';
 import type { FavouritesScreenProps } from '@/navigation/types';
@@ -40,7 +41,7 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
   );
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} backdrop={<Aurora height={360} />}>
       <Animated.FlatList
         ref={listRef}
         data={favourites}
