@@ -87,14 +87,19 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
     setCategory(name);
   };
 
-  const refresh = async () => {
-    setRefreshing(true);
-    await Promise.allSettled([
+  // Reloads everything on Home. "Try again" uses it too, so after a lost
+  // connection the categories and the recipe of the day come back with the list.
+  const reloadAll = () =>
+    Promise.allSettled([
       list.refetch(),
       categories.refetch(),
       // Only retry the hero if it failed: refetching it would pick a new recipe of the day.
       hero.recipe ? Promise.resolve() : hero.refetch(),
     ]);
+
+  const refresh = async () => {
+    setRefreshing(true);
+    await reloadAll();
     setRefreshing(false);
   };
 
@@ -164,7 +169,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
 
   const emptyContent = () => {
     if (list.isError) {
-      return <ErrorState error={list.error} onRetry={list.refetch} testID="home-error" />;
+      return <ErrorState error={list.error} onRetry={reloadAll} testID="home-error" />;
     }
     if (!recipes) {
       return (

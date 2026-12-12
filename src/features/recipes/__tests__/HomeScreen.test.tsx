@@ -73,16 +73,22 @@ describe('HomeScreen', () => {
     expect(screen.getByTestId('home-section-title')).toHaveTextContent('Popular in Chicken');
   });
 
-  it('shows a friendly offline message and recovers on "Try again"', async () => {
+  it('shows a friendly offline message, and "Try again" brings the whole of Home back', async () => {
     mockMealDb({
       [MEALDB_PATHS.filter]: ['network-error', ok({ meals: fixtureMealSummaries })],
+      [MEALDB_PATHS.categories]: ['network-error', ok({ categories: fixtureCategories })],
+      [MEALDB_PATHS.random]: ['network-error', ok({ meals: [fixtureMeal] })],
     });
     await renderHome();
 
     expect(await screen.findByText('No connection')).toBeTruthy();
+    expect(screen.queryByTestId('recipe-of-the-day')).toBeNull();
 
     await fireEvent.press(screen.getByText('Try again'));
 
     expect(await screen.findByText('Chicken Handi')).toBeTruthy();
+    // Not only the list: the category chips and the recipe of the day return too.
+    expect(await screen.findByRole('button', { name: 'Beef' })).toBeTruthy();
+    expect(await screen.findByTestId('recipe-of-the-day')).toBeTruthy();
   });
 });
