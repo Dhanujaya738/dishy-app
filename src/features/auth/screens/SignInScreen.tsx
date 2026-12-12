@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
-import { Screen } from '@/components/Screen';
 import { FormTextField } from '@/components/TextField';
 import { SHARING_TEXT } from '@/features/sharing/constants';
 import {
@@ -18,7 +17,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { spacing } from '@/theme';
 
 import { AuthFooterLink } from '../components/AuthFooterLink';
-import { AuthHeader } from '../components/AuthHeader';
+import { AuthLayout } from '../components/AuthLayout';
 import { OrDivider } from '../components/OrDivider';
 import { AUTH_TEXT, DEMO_ACCOUNT } from '../constants';
 import { useAuth } from '../hooks/useAuth';
@@ -56,22 +55,11 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
   };
 
   return (
-    <Screen
-      scrollable
-      keyboardAvoiding
-      edges={['bottom', 'left', 'right']}
-      lightStatusBar
-      contentStyle={styles.content}
+    <AuthLayout
+      title={AUTH_TEXT.signInTitle}
+      accent={AUTH_TEXT.signInAccent}
+      subtitle={AUTH_TEXT.signInSubtitle}
     >
-      <AuthHeader
-        title={AUTH_TEXT.signInTitle}
-        eyebrow={AUTH_TEXT.signInEyebrow}
-        lead={AUTH_TEXT.signInLead}
-        words={AUTH_TEXT.signInWords}
-        tail={AUTH_TEXT.signInTail}
-        subtitle={AUTH_TEXT.signInSubtitle}
-      />
-
       {hasPendingRecipe ? (
         <Banner
           tone="info"
@@ -153,13 +141,11 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
           testID="signin-to-signup"
         />
       </View>
-    </Screen>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  // Forms stay a comfortable width on tablets instead of stretching edge to edge.
-  content: { gap: spacing.xl, width: '100%', maxWidth: 480, alignSelf: 'center' },
   fields: { gap: spacing.lg },
   actions: { gap: spacing.lg },
   footer: { flex: 1, justifyContent: 'flex-end' },

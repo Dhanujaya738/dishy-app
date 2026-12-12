@@ -45,20 +45,17 @@ export const AUTH_NOTICES = {
 } as const;
 
 export const AUTH_TEXT = {
-  signInTitle: 'Cook something tasty tonight',
-  signInEyebrow: '790+ recipes · 30+ cuisines',
-  signInLead: 'Cook something',
-  signInWords: ['tasty', 'spicy', 'golden', 'zesty', 'cosy', 'fresh'],
-  signInTail: 'tonight',
-  signInSubtitle: 'Sign in to discover recipes and keep your favourites.',
+  // The line break keeps the two lines balanced instead of leaving "here." alone.
+  signInTitle: 'Good food\nstarts here.',
+  signInAccent: 'Good food',
+  signInSubtitle: 'Sign in to explore 790+ recipes from 30+ cuisines and keep your favourites.',
   signInButton: 'Sign in',
   demoButton: 'Use demo account',
   noAccount: 'New to Dishy?',
   createAccountLink: 'Create an account',
-  signUpTitle: 'Join Dishy',
-  signUpLead: 'Join',
-  signUpWords: ['Dishy'],
-  signUpSubtitle: 'It takes less than a minute.',
+  signUpTitle: 'Pull up a chair.',
+  signUpAccent: 'chair',
+  signUpSubtitle: 'Create your free account. It takes less than a minute.',
   signUpButton: 'Create account',
   haveAccount: 'Already have an account?',
   signInLink: 'Sign in',

@@ -5,6 +5,7 @@ export { shadows, type ShadowToken } from './shadows';
 export { spacing, type SpacingToken } from './spacing';
 export { fontFamily, textVariants, type TextVariant } from './typography';
 export {
+  ColorModeScope,
   ThemeProvider,
   useTheme,
   useThemedStyles,

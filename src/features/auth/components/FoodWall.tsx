@@ -42,6 +42,8 @@ type FoodWallProps = {
   height: number;
   /** Space taken by the status bar, so the logo sits below it. */
   topInset: number;
+  /** Melt the bottom into the page. Off when something else covers the bottom. */
+  fadeBottom?: boolean;
   children?: React.ReactNode;
 };
 
@@ -51,7 +53,7 @@ type FoodWallProps = {
  * Motion stops when the phone's "reduce motion" setting is on.
  * Purely decorative: screen readers skip it.
  */
-export function FoodWall({ height, topInset, children }: FoodWallProps) {
+export function FoodWall({ height, topInset, fadeBottom = true, children }: FoodWallProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
@@ -93,7 +95,9 @@ export function FoodWall({ height, topInset, children }: FoodWallProps) {
       </View>
       {/* Dark at the top for the status bar and logo, the page colour at the bottom. */}
       <PhotoFade edge="top" height={topInset + 110} strength={0.55} />
-      <PhotoFade edge="bottom" height="70%" strength={1} color={colors.background} />
+      {fadeBottom ? (
+        <PhotoFade edge="bottom" height="70%" strength={1} color={colors.background} />
+      ) : null}
       <View style={[styles.overlay, { top: topInset + spacing.md }]}>{children}</View>
     </View>
   );
@@ -115,8 +119,8 @@ function WallColumn({ dishes, tile, loop, progress, direction, offset }: WallCol
     return { transform: [{ translateY: y + offset }] };
   });
 
-  // Drawn twice in a row, so the loop is seamless.
-  const looped = [...dishes, ...dishes, ...dishes];
+  // Repeated so the loop is seamless and the column covers a whole screen.
+  const looped = [...dishes, ...dishes, ...dishes, ...dishes];
   return (
     <Animated.View style={[styles.column, style]}>
       {looped.map((source, index) => (

@@ -11,6 +11,6 @@ test('renders correctly', async () => {
   await ReactTestRenderer.act(() => {
     renderer = ReactTestRenderer.create(<App />);
   });
-  // Unmount so timers on the sign-in screen (the rolling headline) stop with the test.
+  // Unmount so animations on the sign-in screen stop with the test.
   await ReactTestRenderer.act(() => renderer?.unmount());
 });

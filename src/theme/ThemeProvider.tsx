@@ -65,6 +65,25 @@ export function ThemeProvider({
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
+/**
+ * Forces one colour mode for everything inside it, whatever the app setting.
+ * Used by Sign in / Sign up, which are always dark like a film poster so the
+ * food photos glow. The user's own preference is left untouched.
+ */
+export function ColorModeScope({ mode, children }: { mode: ColorMode; children: React.ReactNode }) {
+  const parent = useTheme();
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      ...parent,
+      mode,
+      isDark: mode === 'dark',
+      colors: mode === 'dark' ? darkColors : lightColors,
+    }),
+    [parent, mode],
+  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
   if (!context) {

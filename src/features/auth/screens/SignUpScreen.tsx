@@ -5,13 +5,12 @@ import { useForm } from 'react-hook-form';
 
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
-import { Screen } from '@/components/Screen';
 import { FormTextField } from '@/components/TextField';
 import type { AuthScreenProps } from '@/navigation/types';
 import { spacing } from '@/theme';
 
 import { AuthFooterLink } from '../components/AuthFooterLink';
-import { AuthHeader } from '../components/AuthHeader';
+import { AuthLayout } from '../components/AuthLayout';
 import { AUTH_TEXT } from '../constants';
 import { useAuth } from '../hooks/useAuth';
 import { signUpSchema, type SignUpForm } from '../validation/schemas';
@@ -52,21 +51,12 @@ export function SignUpScreen({ navigation }: AuthScreenProps<'SignUp'>) {
   });
 
   return (
-    <Screen
-      scrollable
-      keyboardAvoiding
-      edges={['bottom', 'left', 'right']}
-      lightStatusBar
-      contentStyle={styles.content}
+    <AuthLayout
+      title={AUTH_TEXT.signUpTitle}
+      accent={AUTH_TEXT.signUpAccent}
+      subtitle={AUTH_TEXT.signUpSubtitle}
+      compact
     >
-      <AuthHeader
-        title={AUTH_TEXT.signUpTitle}
-        lead={AUTH_TEXT.signUpLead}
-        words={AUTH_TEXT.signUpWords}
-        subtitle={AUTH_TEXT.signUpSubtitle}
-        compact
-      />
-
       {error ? (
         <Banner tone="error" message={error} onDismiss={clearError} testID="signup-error" />
       ) : null}
@@ -178,12 +168,11 @@ export function SignUpScreen({ navigation }: AuthScreenProps<'SignUp'>) {
         onPress={() => navigation.goBack()}
         testID="signup-to-signin"
       />
-    </Screen>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.xl, width: '100%', maxWidth: 480, alignSelf: 'center' },
   fields: { gap: spacing.lg },
   row: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1 },
