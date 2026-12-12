@@ -41,6 +41,9 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
   - "No connection" and timeout messages with **Try again**.
   - "No recipes found" with **Clear search**, and "We couldn't find that recipe" for bad links.
 - **"Sunset" look:** a deep plum night mode and a lavender-white day mode, with an ember to raspberry to violet gradient on the main buttons, the open tab, step numbers and the avatar, plus a soft "aurora" glow behind the top of each screen. Home has a magazine-style cover recipe, round photo tiles for categories and full-photo recipe cards, and the tab bar floats. Recipe pages show the ingredient, step and cuisine counts as tiles. Photos always load at their original size (TheMealDB's resized copies were blurry), and Fraunces is used for display titles.
+- **Sharp photos everywhere:** I measured the sharpness of all 790+ TheMealDB photos. Where a photo was a blurry video still or a tiny original (for example the halloumi burgers and Ayam Percik), the app ships a sharp, freely licensed photo of the same dish from Wikimedia Commons instead. Authors are credited on the recipe page and in [docs/PHOTO_CREDITS.md](docs/PHOTO_CREDITS.md).
+- **Sign in that sells the food:** a tilted wall of dish photos drifts slowly behind a big serif headline and melts into the form (it stops moving when the phone's "reduce motion" setting is on).
+- **Survives a flaky connection:** if a request can't connect at all, the app quietly tries once more before showing "Can't reach the kitchen".
 - **Light and dark mode** follow the system. You can also switch it with the dark mode toggle on the Profile tab, and the choice is remembered.
 - **Accessibility:**
   - Labels, roles and states on every control, and touch targets of at least 48 dp.
