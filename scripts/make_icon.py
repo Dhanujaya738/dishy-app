@@ -5,9 +5,9 @@ import math, os, sys
 from PIL import Image, ImageDraw
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..")
-BACKGROUND = (11, 11, 15, 255)  # near-black background
+BACKGROUND = (12, 10, 18, 255)  # deep plum-black background
 BOWL_MASK = (255, 255, 255, 255)  # bowl mask colour, replaced by the gradient
-STEAM = (245, 230, 196, 255)  # champagne steam
+STEAM = (255, 236, 244, 255)  # soft pink-white steam
 SS = 4  # supersampling
 
 def draw_glyph(d, x0, y0, s):
@@ -50,13 +50,22 @@ def render(size, shape):
     r, gch, b, a = layer.split()
     bowl_mask = Image.eval(b, lambda v: 255 if v > 240 else 0)
     bowl_mask = Image.composite(a, Image.new('L', (big, big), 0), bowl_mask)
-    y0, y1 = bowl_mask.getbbox()[1], bowl_mask.getbbox()[3]
-    grad = Image.new('RGBA', (big, big))
-    gd = ImageDraw.Draw(grad)
-    top, bottom = (246, 214, 130), (226, 140, 72)
-    for y in range(big):
-        t = min(max((y - y0) / max(y1 - y0, 1), 0), 1)
-        gd.line([(0, y), (big, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bottom)) + (255,))
+    x0, y0, x1, y1 = bowl_mask.getbbox()
+    # Sunset gradient across the bowl, top-left to bottom-right:
+    # ember -> raspberry -> violet (the app's gradient tokens).
+    stops = [(214, 59, 31), (224, 36, 94), (139, 44, 245)]
+    small = 256
+    grad = Image.new('RGBA', (small, small))
+    px = grad.load()
+    for yy in range(small):
+        for xx in range(small):
+            t = (xx + yy) / (2 * (small - 1))
+            a, b, u = (stops[0], stops[1], t * 2) if t < 0.5 else (stops[1], stops[2], t * 2 - 1)
+            px[xx, yy] = tuple(int(c0 + (c1 - c0) * u) for c0, c1 in zip(a, b)) + (255,)
+    grad = grad.resize((max(x1 - x0, 1), max(y1 - y0, 1)), Image.BILINEAR)
+    full = Image.new('RGBA', (big, big))
+    full.paste(grad, (x0, y0))
+    grad = full
     im.alpha_composite(layer)
     im.paste(grad, (0, 0), bowl_mask)
     return im.resize((size, size), Image.LANCZOS)
