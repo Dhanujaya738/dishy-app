@@ -5,7 +5,10 @@ import { NavigationContainer } from '@react-navigation/native';
 import { MainTabs } from '@/navigation/MainTabs';
 import { mealDbApi } from '@/api/mealDbApi';
 import { createAppStore, type AppStore } from '@/redux/store';
-import { storage, StorageKeys } from '@/services/storage';
+import { loginSuccess } from '@/features/auth/redux/authSlice';
+import { favouritesKeyFor, storage } from '@/services/storage';
+
+import { fixtureUser } from '../../../../test/fixtures/auth';
 
 import { curry, pie } from '../../../../test/fixtures/favourites';
 import {
@@ -20,6 +23,7 @@ let store: AppStore;
 
 async function openFavouritesTab() {
   store = createAppStore();
+  store.dispatch(loginSuccess({ token: 'token', user: fixtureUser }));
   await renderWithProviders(
     <NavigationContainer>
       <MainTabs />
@@ -51,7 +55,7 @@ describe('FavouritesScreen', () => {
   });
 
   test('lists saved recipes, newest first, with a count in the tab label', async () => {
-    storage.set(StorageKeys.FAVOURITES, JSON.stringify([pie, curry]));
+    storage.set(favouritesKeyFor(fixtureUser.id), JSON.stringify([pie, curry]));
     await openFavouritesTab();
 
     expect(await screen.findByTestId('favourites-count')).toHaveTextContent('2 saved recipes');
@@ -63,7 +67,7 @@ describe('FavouritesScreen', () => {
   });
 
   test('removing a recipe can be undone', async () => {
-    storage.set(StorageKeys.FAVOURITES, JSON.stringify([pie, curry]));
+    storage.set(favouritesKeyFor(fixtureUser.id), JSON.stringify([pie, curry]));
     await openFavouritesTab();
 
     await fireEvent.press(await screen.findByLabelText('Save Beef and Mustard Pie to favourites'));

@@ -1,5 +1,5 @@
 import type { RecipeSummary } from '@/features/recipes/types';
-import { readJson, StorageKeys, writeJson } from '@/services/storage';
+import { favouritesKeyFor, readJson, removeKey, StorageKeys, writeJson } from '@/services/storage';
 
 const isStringOrNull = (value: unknown): value is string | null =>
   value === null || typeof value === 'string';
@@ -21,11 +21,20 @@ export function isRecipeSummary(value: unknown): value is RecipeSummary {
 const isArray = (value: unknown): value is unknown[] => Array.isArray(value);
 
 /**
- * Reads saved favourites. Stored data is never trusted: broken entries and
- * duplicates are dropped instead of crashing the app.
+ * Reads one account's saved favourites. Stored data is never trusted: broken
+ * entries and duplicates are dropped instead of crashing the app.
+ * Favourites saved before they were per account move to the first account
+ * that signs in, so nobody loses their list after the update.
  */
-export function loadFavourites(): RecipeSummary[] {
-  const stored = readJson(StorageKeys.FAVOURITES, isArray) ?? [];
+export function loadFavourites(userId: number): RecipeSummary[] {
+  let stored = readJson(favouritesKeyFor(userId), isArray);
+  if (!stored) {
+    stored = readJson(StorageKeys.FAVOURITES, isArray) ?? [];
+    if (stored.length > 0) {
+      writeJson(favouritesKeyFor(userId), stored);
+    }
+    removeKey(StorageKeys.FAVOURITES);
+  }
   const seen = new Set<string>();
   return stored.filter((item): item is RecipeSummary => {
     if (!isRecipeSummary(item) || seen.has(item.id)) {
@@ -36,6 +45,6 @@ export function loadFavourites(): RecipeSummary[] {
   });
 }
 
-export function saveFavourites(items: RecipeSummary[]): void {
-  writeJson(StorageKeys.FAVOURITES, items);
+export function saveFavourites(userId: number, items: RecipeSummary[]): void {
+  writeJson(favouritesKeyFor(userId), items);
 }
