@@ -105,7 +105,7 @@ export function ProfileScreen() {
       </View>
 
       <AppText variant="caption" color="textMuted" align="center" style={styles.footer}>
-        Dishy 1.0 · Recipes and photos from TheMealDB
+        Dishy 1.0 · Recipes from TheMealDB · Some photos from Wikimedia Commons
       </AppText>
 
       <BottomSheet

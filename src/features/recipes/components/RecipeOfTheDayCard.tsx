@@ -10,6 +10,7 @@ import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/t
 
 import { RECIPES_TEXT } from '../constants';
 import type { Recipe } from '../types';
+import { recipePhotoUrl } from '../utils/recipePhoto';
 
 type RecipeOfTheDayCardProps = {
   recipe: Recipe;
@@ -42,7 +43,11 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
     >
       <GradientFill />
       <View style={styles.card}>
-        <SmartImage uri={recipe.imageUrl} style={styles.image} fallbackIconSize={40} />
+        <SmartImage
+          uri={recipePhotoUrl(recipe.id, recipe.imageUrl)}
+          style={styles.image}
+          fallbackIconSize={40}
+        />
         <PhotoFade edge="bottom" height="72%" strength={0.92} />
         <View style={styles.badge}>
           <Icon name="sun" size={14} color="onScrim" />

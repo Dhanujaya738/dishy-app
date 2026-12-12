@@ -9,6 +9,7 @@ import { RecipeFavouriteButton } from '@/features/favourites/components/RecipeFa
 import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import type { RecipeSummary } from '../types';
+import { recipePhotoUrl } from '../utils/recipePhoto';
 
 /** Portrait cards (4:5) show more of the food than squares, like a magazine. */
 const CARD_ASPECT_RATIO = 4 / 5;
@@ -43,7 +44,7 @@ export const RecipeCard = memo(function RecipeCardInner({
         testID={`recipe-card-${recipe.id}`}
         style={({ pressed }) => [styles.fill, pressed && styles.pressed]}
       >
-        <SmartImage uri={recipe.imageUrl} style={styles.image} />
+        <SmartImage uri={recipePhotoUrl(recipe.id, recipe.imageUrl)} style={styles.image} />
         <PhotoFade edge="bottom" height="65%" strength={0.88} />
         <View style={styles.caption}>
           {recipe.category ? (

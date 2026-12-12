@@ -26,6 +26,7 @@ export const RECIPES_TEXT = {
   ingredientsHint: 'Tap an ingredient to tick it off as you cook.',
   steps: 'Steps',
   watchVideo: 'Watch video',
+  photoCredit: (credit: string) => `Photo: ${credit}, via Wikimedia Commons`,
   summary: (ingredients: number, steps: number) =>
     `${ingredients} ingredient${ingredients === 1 ? '' : 's'} · ${steps} step${
       steps === 1 ? '' : 's'

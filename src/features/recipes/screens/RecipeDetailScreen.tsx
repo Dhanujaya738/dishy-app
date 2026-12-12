@@ -34,6 +34,7 @@ import { StepItem } from '../components/StepItem';
 import { RECIPES_TEXT } from '../constants';
 import type { Recipe } from '../types';
 import { toSummary } from '../utils/mapMeal';
+import { recipePhotoCredit, recipePhotoUrl } from '../utils/recipePhoto';
 
 /** How far the dark fade reaches below the status bar, past the back button. */
 const TOP_SCRIM_EXTRA = 96;
@@ -152,6 +153,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
     extrapolate: 'clamp',
   });
 
+  const photoCredit = recipePhotoCredit(recipe.id);
   const kicker = [recipe.category, recipe.area].filter(Boolean).join(' · ');
   // Category and cuisine are already in the kicker; only the extra tags remain.
   const extraTags = recipe.tags.filter(
@@ -178,7 +180,11 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
             transform: [{ translateY: imageTranslate }, { scale: imageScale }],
           }}
         >
-          <SmartImage uri={recipe.imageUrl} style={styles.fill} fallbackIconSize={48} />
+          <SmartImage
+            uri={recipePhotoUrl(recipe.id, recipe.imageUrl)}
+            style={styles.fill}
+            fallbackIconSize={48}
+          />
           <PhotoFade edge="top" height={insets.top + TOP_SCRIM_EXTRA} />
         </Animated.View>
 
@@ -227,6 +233,12 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
               accessibilityHint="Opens the cooking video on YouTube"
               testID="recipe-video"
             />
+          ) : null}
+
+          {photoCredit ? (
+            <AppText variant="caption" color="textMuted" testID="recipe-photo-credit">
+              {RECIPES_TEXT.photoCredit(photoCredit)}
+            </AppText>
           ) : null}
 
           {recipe.ingredients.length > 0 ? (

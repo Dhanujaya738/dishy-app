@@ -8,6 +8,7 @@ import type { RecipeSummary } from '@/features/recipes/types';
 import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import { RecipeFavouriteButton } from './RecipeFavouriteButton';
+import { recipePhotoUrl } from '@/features/recipes/utils/recipePhoto';
 
 type FavouriteRowProps = {
   recipe: RecipeSummary;
@@ -34,7 +35,7 @@ export const FavouriteRow = memo(function FavouriteRowInner({
         testID={`favourite-row-${recipe.id}`}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
-        <SmartImage uri={recipe.imageUrl} style={styles.thumb} />
+        <SmartImage uri={recipePhotoUrl(recipe.id, recipe.imageUrl)} style={styles.thumb} />
         <View style={styles.text}>
           <AppText variant="bodyStrong" numberOfLines={2}>
             {recipe.name}
