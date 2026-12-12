@@ -40,7 +40,7 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
   - Skeleton loaders while content loads.
   - "No connection" and timeout messages with **Try again**.
   - "No recipes found" with **Clear search**, and "We couldn't find that recipe" for bad links.
-- **"Midnight Gold" look:** near-black and champagne backgrounds, gold-to-amber gradients on the main buttons, selected chips and the recipe of the day, an ember-red heart, and Fraunces display titles. Photos load at a size that stays sharp on the card they fill.
+- **"Sunset" look:** a deep plum night mode and a lavender-white day mode, with an ember to raspberry to violet gradient on the main buttons, the open tab, step numbers and the avatar, plus a soft "aurora" glow behind the top of each screen. Home has a magazine-style cover recipe, round photo tiles for categories and full-photo recipe cards, and the tab bar floats. Recipe pages show the ingredient, step and cuisine counts as tiles. Photos always load at their original size (TheMealDB's resized copies were blurry), and Fraunces is used for display titles.
 - **Light and dark mode** follow the system. You can also switch it with the dark mode toggle on the Profile tab, and the choice is remembered.
 - **Accessibility:**
   - Labels, roles and states on every control, and touch targets of at least 48 dp.
