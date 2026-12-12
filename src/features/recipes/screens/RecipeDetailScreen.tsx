@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Linking, StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { FocusAwareStatusBar } from '@/components/FocusAwareStatusBar';
+import { TopScrim } from '@/components/GradientFill';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -23,6 +25,9 @@ import { StepItem } from '../components/StepItem';
 import { RECIPES_TEXT } from '../constants';
 import type { Recipe } from '../types';
 import { toSummary } from '../utils/mapMeal';
+
+/** How far the dark fade reaches below the status bar, past the back button. */
+const TOP_SCRIM_EXTRA = 96;
 
 /** Photo height: a bit taller on tablets, never more than 45% of the screen. */
 function useHeroHeight() {
@@ -145,7 +150,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
   return (
     <View style={styles.root}>
       {/* White icons over the photo; theme icons once the photo is gone. */}
-      <StatusBar barStyle={photoGone && !isDark ? 'dark-content' : 'light-content'} />
+      <FocusAwareStatusBar barStyle={photoGone && !isDark ? 'dark-content' : 'light-content'} />
       <Animated.ScrollView
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: true,
@@ -162,6 +167,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
           }}
         >
           <SmartImage uri={recipe.imageUrl} style={styles.fill} fallbackIconSize={48} />
+          <TopScrim height={insets.top + TOP_SCRIM_EXTRA} />
         </Animated.View>
 
         <View style={styles.sheet}>
@@ -269,7 +275,7 @@ function RecipeDetailSkeleton({ onBack }: { onBack: () => void }) {
       accessibilityLabel="Loading recipe"
       testID="recipe-loading"
     >
-      <StatusBar barStyle="light-content" />
+      <FocusAwareStatusBar barStyle="light-content" />
       <Skeleton height={heroHeight} radius={0} />
       <View style={styles.sheet}>
         <Skeleton width="80%" height={32} />

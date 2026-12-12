@@ -1,14 +1,8 @@
 import React from 'react';
-import {
-  KeyboardAvoidingView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
+import { FocusAwareStatusBar } from '@/components/FocusAwareStatusBar';
 import { layout, spacing, useTheme, useThemedStyles, type ColorTokens } from '@/theme';
 
 type ScreenProps = {
@@ -61,7 +55,7 @@ export function Screen({
   return (
     <SafeAreaView edges={edges} style={styles.root} testID={testID}>
       {/* Apps are edge-to-edge, so the screen background shows behind the status bar. */}
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <FocusAwareStatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       {keyboardAvoiding ? (
         <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           {body}
