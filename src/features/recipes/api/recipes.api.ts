@@ -43,14 +43,6 @@ export const recipesApi = mealDbApi.injectEndpoints({
         return meal ? mapMeal(meal) : null;
       },
     }),
-
-    getRandomRecipe: builder.query<Recipe | null, void>({
-      query: () => 'random.php',
-      transformResponse: (response: MealsResponse<MealDto>) => {
-        const meal = response.meals?.[0];
-        return meal ? mapMeal(meal) : null;
-      },
-    }),
   }),
 });
 
@@ -59,5 +51,4 @@ export const {
   useGetRecipesByCategoryQuery,
   useSearchRecipesQuery,
   useGetRecipeQuery,
-  useGetRandomRecipeQuery,
 } = recipesApi;

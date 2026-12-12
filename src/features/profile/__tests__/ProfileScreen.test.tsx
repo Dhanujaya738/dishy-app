@@ -40,7 +40,7 @@ beforeEach(() => {
   mockFetch({
     [MEALDB_PATHS.categories]: { status: 200, body: { categories: fixtureCategories } },
     [MEALDB_PATHS.filter]: { status: 200, body: { meals: fixtureMealSummaries } },
-    [MEALDB_PATHS.random]: { status: 200, body: { meals: null } },
+    [MEALDB_PATHS.lookup]: { status: 200, body: { meals: null } },
   });
 });
 

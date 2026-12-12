@@ -12,7 +12,6 @@ export const StorageKeys = {
   THEME: 'settings.theme',
   /** Old shared favourites list, from before favourites were saved per account. */
   FAVOURITES: 'favourites',
-  RECIPE_OF_THE_DAY: 'recipes.recipeOfTheDay',
 } as const;
 
 /** Each account keeps its own favourites, so a second person on the phone sees only theirs. */

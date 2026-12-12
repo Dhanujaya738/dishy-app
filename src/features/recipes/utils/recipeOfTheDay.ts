@@ -1,15 +1,27 @@
-import { readJson, StorageKeys, writeJson } from '@/services/storage';
+/**
+ * Recipes good enough to be the cover of Home. TheMealDB's random pick could
+ * land on a blurry or plain photo, so the recipe of the day comes from this
+ * hand-picked list instead: the sharpest, most colourful photos in the API
+ * (measured, then checked by eye), each with a cuisine for the cover line.
+ */
+export const FEATURED_RECIPE_IDS = [
+  '53151', // Paella
+  '52806', // Tandoori chicken
+  '53192', // Panang chicken curry
+  '53174', // Prawns with Romesco sauce
+  '52873', // Beef Dumpling Stew
+  '53237', // Vietnamese pork salad
+  '52823', // Salmon Prawn Risotto
+  '53302', // Slow-roasted ham with lemon, garlic & sage
+  '53182', // Spanish seafood rice
+  '53164', // Spanish Chicken
+  '53300', // Bigos (Polish hunter's stew)
+  '52884', // Lancashire hotpot
+  '53147', // Arroz con gambas y calamar
+  '52780', // Potato Gratin with Chicken
+] as const;
 
-type SavedPick = { date: string; id: string };
-
-function isSavedPick(value: unknown): value is SavedPick {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as SavedPick).date === 'string' &&
-    typeof (value as SavedPick).id === 'string'
-  );
-}
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** Local calendar day, e.g. "2026-12-09". Uses the phone's time zone, not UTC. */
 export function toDateKey(date: Date): string {
@@ -18,12 +30,14 @@ export function toDateKey(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-/** Today's saved recipe id, or null if none was picked yet today. */
-export function loadTodaysPick(today: Date = new Date()): string | null {
-  const saved = readJson(StorageKeys.RECIPE_OF_THE_DAY, isSavedPick);
-  return saved && saved.date === toDateKey(today) ? saved.id : null;
-}
-
-export function saveTodaysPick(id: string, today: Date = new Date()): void {
-  writeJson(StorageKeys.RECIPE_OF_THE_DAY, { date: toDateKey(today), id });
+/**
+ * Today's recipe: the list in turn, one a day. Counted in local days, so it
+ * changes at midnight on the phone and stays the same all day, with nothing
+ * to store.
+ */
+export function featuredRecipeId(today: Date = new Date()): string {
+  const localMidnight = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const dayNumber = Math.floor(localMidnight / MS_PER_DAY);
+  // The modulo keeps the index in range, so the fallback is never used.
+  return FEATURED_RECIPE_IDS[dayNumber % FEATURED_RECIPE_IDS.length] ?? FEATURED_RECIPE_IDS[0];
 }

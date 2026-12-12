@@ -24,7 +24,7 @@ function mockMealDb(overrides: Parameters<typeof mockFetch>[0] = {}) {
   mockFetch({
     [MEALDB_PATHS.categories]: ok({ categories: fixtureCategories }),
     [MEALDB_PATHS.filter]: ok({ meals: fixtureMealSummaries }),
-    [MEALDB_PATHS.random]: ok({ meals: [fixtureMeal] }),
+    [MEALDB_PATHS.lookup]: ok({ meals: [fixtureMeal] }),
     ...overrides,
   });
 }
@@ -83,7 +83,7 @@ describe('HomeScreen', () => {
     mockMealDb({
       [MEALDB_PATHS.filter]: offlineThen(ok({ meals: fixtureMealSummaries })),
       [MEALDB_PATHS.categories]: offlineThen(ok({ categories: fixtureCategories })),
-      [MEALDB_PATHS.random]: offlineThen(ok({ meals: [fixtureMeal] })),
+      [MEALDB_PATHS.lookup]: offlineThen(ok({ meals: [fixtureMeal] })),
     });
     await renderHome();
 
@@ -102,7 +102,7 @@ describe('HomeScreen', () => {
     mockMealDb({
       [MEALDB_PATHS.filter]: ['network-error', ok({ meals: fixtureMealSummaries })],
       [MEALDB_PATHS.categories]: ok({ categories: fixtureCategories }),
-      [MEALDB_PATHS.random]: ok({ meals: [fixtureMeal] }),
+      [MEALDB_PATHS.lookup]: ok({ meals: [fixtureMeal] }),
     });
     await renderHome();
 

@@ -54,5 +54,4 @@ export const MEALDB_PATHS = {
   filter: '/api/json/v1/1/filter.php',
   search: '/api/json/v1/1/search.php',
   lookup: '/api/json/v1/1/lookup.php',
-  random: '/api/json/v1/1/random.php',
 } as const;

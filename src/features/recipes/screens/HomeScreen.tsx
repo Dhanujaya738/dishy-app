@@ -95,7 +95,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
     Promise.allSettled([
       list.refetch(),
       categories.refetch(),
-      // Only retry the hero if it failed: refetching it would pick a new recipe of the day.
+      // Only reload the recipe of the day if it failed; otherwise it is already on screen.
       hero.recipe ? Promise.resolve() : hero.refetch(),
     ]);
 
