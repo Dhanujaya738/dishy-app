@@ -71,4 +71,6 @@ export type RecipeSummary = {
 export type Category = {
   id: string;
   name: string;
+  /** Cut-out photo of the category's food (transparent PNG), null if unsafe or missing. */
+  imageUrl: string | null;
 };

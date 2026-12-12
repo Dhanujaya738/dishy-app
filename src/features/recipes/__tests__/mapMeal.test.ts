@@ -1,9 +1,9 @@
 import { fixtureMeal } from '../../../../test/fixtures/meals';
 import {
+  mapCategory,
   ingredientImageUrl,
   mapMeal,
   mapMealSummary,
-  mealImageUrl,
   safeHttpsUrl,
   safeYoutubeUrl,
 } from '../utils/mapMeal';
@@ -36,7 +36,7 @@ describe('mapMeal', () => {
 
   it('gives every ingredient a picture url', () => {
     expect(recipe.ingredients[0]?.imageUrl).toBe(
-      'https://www.themealdb.com/images/ingredients/soy%20sauce-Small.png',
+      'https://www.themealdb.com/images/ingredients/soy%20sauce-Medium.png',
     );
   });
 
@@ -71,15 +71,12 @@ describe('mapMealSummary', () => {
 });
 
 describe('image urls', () => {
-  it('asks TheMealDB for the photo size that fits', () => {
-    expect(mealImageUrl('https://x.com/a.jpg', 'large')).toBe('https://x.com/a.jpg/large');
-    expect(mealImageUrl('https://x.com/a.jpg', 'medium')).toBe('https://x.com/a.jpg/medium');
-    expect(mealImageUrl('https://x.com/a.jpg', 'full')).toBe('https://x.com/a.jpg');
-    expect(mealImageUrl(null, 'large')).toBeNull();
+  it('keeps the original meal photo, not a re-compressed resized copy', () => {
+    expect(mapMeal(fixtureMeal).imageUrl).toBe(fixtureMeal.strMealThumb);
   });
 
   it('encodes ingredient names', () => {
-    expect(ingredientImageUrl('Self-raising Flour')).toContain('Self-raising%20Flour-Small.png');
+    expect(ingredientImageUrl('Self-raising Flour')).toContain('Self-raising%20Flour-Medium.png');
   });
 });
 
@@ -108,5 +105,26 @@ describe('links from the API are checked before the app uses them', () => {
     expect(safeHttpsUrl('https://www.themealdb.com/a.jpg')).toBe('https://www.themealdb.com/a.jpg');
     expect(safeHttpsUrl('http://www.themealdb.com/a.jpg')).toBeNull();
     expect(safeHttpsUrl('file:///data/secret')).toBeNull();
+  });
+});
+
+describe('mapCategory', () => {
+  const dto = {
+    idCategory: '1',
+    strCategory: 'Beef',
+    strCategoryThumb: 'https://www.themealdb.com/images/category/beef.png',
+    strCategoryDescription: 'Beef is the culinary name for meat from cattle.',
+  };
+
+  it('keeps the name and the category photo', () => {
+    expect(mapCategory(dto)).toEqual({
+      id: '1',
+      name: 'Beef',
+      imageUrl: 'https://www.themealdb.com/images/category/beef.png',
+    });
+  });
+
+  it('drops a photo link that is not https', () => {
+    expect(mapCategory({ ...dto, strCategoryThumb: 'http://x.com/beef.png' }).imageUrl).toBeNull();
   });
 });

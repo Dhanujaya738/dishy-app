@@ -36,26 +36,13 @@ export function safeYoutubeUrl(value: string | null | undefined): string | null 
   return url && YOUTUBE_URL.test(url) ? url : null;
 }
 
-/** TheMealDB serves a small ingredient picture for every ingredient name. */
-export function ingredientImageUrl(name: string): string {
-  return `${INGREDIENT_IMAGE_BASE}/${encodeURIComponent(name)}-Small.png`;
-}
-
 /**
- * TheMealDB serves each meal photo in a few sizes: /small 150 px, /medium
- * 350 px, /large 500 px, and the original at 700 px. Pick the smallest one
- * that is still sharp where it is drawn (a phone shows ~2.75 px per dp):
- * - medium: list thumbnails up to ~120 dp
- * - large: grid cards (~180 dp wide on a phone)
- * - full: the hero card and the details header (screen wide)
+ * TheMealDB serves an ingredient picture for every ingredient name. The
+ * 350 px "-Medium" one stays sharp on the 44 dp checklist thumbnails
+ * (the 200 px "-Small" one looked soft on high-density screens).
  */
-export type MealImageSize = 'medium' | 'large' | 'full';
-
-export function mealImageUrl(imageUrl: string | null, size: MealImageSize): string | null {
-  if (!imageUrl) {
-    return null;
-  }
-  return size === 'full' ? imageUrl : `${imageUrl}/${size}`;
+export function ingredientImageUrl(name: string): string {
+  return `${INGREDIENT_IMAGE_BASE}/${encodeURIComponent(name)}-Medium.png`;
 }
 
 /** strIngredient1..20 + strMeasure1..20 → a clean list, skipping the empty slots. */
@@ -82,6 +69,12 @@ function mapTags(tags: string | null): string[] {
     .filter(tag => tag.length > 0);
 }
 
+/*
+ * Meal photos are always used at their original size. TheMealDB's resized
+ * versions (/small, /medium, /large) are re-compressed copies, and for older
+ * recipes whose original is small (e.g. 341 px) "/large" is even scaled UP,
+ * which made those cards look blurry. The original is the sharpest there is.
+ */
 export function mapMeal(meal: MealDto): Recipe {
   return {
     id: meal.idMeal,
@@ -117,5 +110,9 @@ export function toSummary(recipe: Recipe): RecipeSummary {
 }
 
 export function mapCategory(category: CategoryDto): Category {
-  return { id: category.idCategory, name: category.strCategory };
+  return {
+    id: category.idCategory,
+    name: category.strCategory,
+    imageUrl: safeHttpsUrl(category.strCategoryThumb),
+  };
 }

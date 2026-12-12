@@ -43,6 +43,11 @@ export function SmartImage({ uri, style, fallbackIconSize = 28, testID }: SmartI
           <Image
             source={{ uri }}
             resizeMode="cover"
+            // Android: decode the whole photo and let the GPU scale it. The default
+            // "auto" downsamples while decoding, which looked softer on cards.
+            resizeMethod="scale"
+            // We fade in ourselves, so turn off Android's built-in fade.
+            fadeDuration={0}
             style={StyleSheet.absoluteFill}
             onLoad={() => {
               opacity.value = withTiming(1, { duration: 200 });
