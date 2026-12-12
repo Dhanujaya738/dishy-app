@@ -1,18 +1,30 @@
 import React from 'react';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { Icon } from '@/components/Icon';
 import { layout, radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import { FoodWall } from './FoodWall';
+import { GradientHeadline } from './GradientHeadline';
 
 // The same bowl as the app icon, so the first screen matches the home screen icon.
 const LOGO = require('@/assets/images/logo.png');
 const LOGO_SIZE = 28;
 
 type AuthHeaderProps = {
+  /** The whole title as one sentence, for screen readers. */
   title: string;
+  /** Small spaced-out capitals above the title. */
+  eyebrow?: string;
+  /** First line of the title, in plain type. */
+  lead: string;
+  /** Second line: these words take turns in the sunset gradient... */
+  words: readonly string[];
+  /** ...followed by this, in plain type. */
+  tail?: string;
   subtitle: string;
   /** Smaller food wall, for the longer sign-up form. */
   compact?: boolean;
@@ -23,7 +35,15 @@ type AuthHeaderProps = {
  * to edge under the status bar, the Dishy badge on top of it, and a big serif
  * title where the photos melt into the page.
  */
-export function AuthHeader({ title, subtitle, compact = false }: AuthHeaderProps) {
+export function AuthHeader({
+  title,
+  eyebrow,
+  lead,
+  words,
+  tail,
+  subtitle,
+  compact = false,
+}: AuthHeaderProps) {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -49,10 +69,28 @@ export function AuthHeader({ title, subtitle, compact = false }: AuthHeaderProps
         </FoodWall>
       </View>
       <View style={styles.text}>
-        <AppText variant="display" accessibilityRole="header" style={styles.title}>
-          {title}
-        </AppText>
-        <AppText color="textMuted">{subtitle}</AppText>
+        {eyebrow ? (
+          <Animated.View entering={FadeInDown.delay(150).duration(600)} style={styles.eyebrow}>
+            <Icon name="star" size={12} color="primary" />
+            <AppText variant="label" color="primary" style={styles.eyebrowText}>
+              {eyebrow.toUpperCase()}
+            </AppText>
+          </Animated.View>
+        ) : null}
+        <Animated.View
+          entering={FadeInDown.delay(300).duration(700)}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={title}
+        >
+          <AppText variant="display" style={styles.lead} importantForAccessibility="no">
+            {lead}
+          </AppText>
+          <GradientHeadline words={words} tail={tail} />
+        </Animated.View>
+        <Animated.View entering={FadeInDown.delay(450).duration(700)}>
+          <AppText color="textMuted">{subtitle}</AppText>
+        </Animated.View>
       </View>
     </View>
   );
@@ -79,6 +117,13 @@ const createStyles = (colors: ColorTokens) =>
     },
     logo: { width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: radius.sm },
     // Pulled up so the title sits where the photos fade into the page.
-    text: { gap: spacing.xs, marginTop: -spacing.xxxl - spacing.md },
-    title: { fontSize: 38, lineHeight: 44 },
+    text: { gap: spacing.xxs, marginTop: -spacing.xxxl - spacing.md },
+    eyebrow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      marginBottom: spacing.xs,
+    },
+    eyebrowText: { letterSpacing: 1.6, fontSize: 12 },
+    lead: { fontSize: 40, lineHeight: 46 },
   });

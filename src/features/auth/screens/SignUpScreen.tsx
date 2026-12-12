@@ -59,7 +59,13 @@ export function SignUpScreen({ navigation }: AuthScreenProps<'SignUp'>) {
       lightStatusBar
       contentStyle={styles.content}
     >
-      <AuthHeader title={AUTH_TEXT.signUpTitle} subtitle={AUTH_TEXT.signUpSubtitle} compact />
+      <AuthHeader
+        title={AUTH_TEXT.signUpTitle}
+        lead={AUTH_TEXT.signUpLead}
+        words={AUTH_TEXT.signUpWords}
+        subtitle={AUTH_TEXT.signUpSubtitle}
+        compact
+      />
 
       {error ? (
         <Banner tone="error" message={error} onDismiss={clearError} testID="signup-error" />

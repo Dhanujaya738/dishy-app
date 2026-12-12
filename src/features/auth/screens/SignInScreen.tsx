@@ -1,5 +1,6 @@
 import React from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
@@ -62,7 +63,14 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
       lightStatusBar
       contentStyle={styles.content}
     >
-      <AuthHeader title={AUTH_TEXT.signInTitle} subtitle={AUTH_TEXT.signInSubtitle} />
+      <AuthHeader
+        title={AUTH_TEXT.signInTitle}
+        eyebrow={AUTH_TEXT.signInEyebrow}
+        lead={AUTH_TEXT.signInLead}
+        words={AUTH_TEXT.signInWords}
+        tail={AUTH_TEXT.signInTail}
+        subtitle={AUTH_TEXT.signInSubtitle}
+      />
 
       {hasPendingRecipe ? (
         <Banner
@@ -84,7 +92,7 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
         />
       ) : null}
 
-      <View style={styles.fields}>
+      <Animated.View entering={FadeInDown.delay(600).duration(700)} style={styles.fields}>
         <FormTextField
           control={control}
           name="username"
@@ -114,9 +122,9 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
           onSubmitEditing={() => submit()}
           testID="signin-password"
         />
-      </View>
+      </Animated.View>
 
-      <View style={styles.actions}>
+      <Animated.View entering={FadeInDown.delay(750).duration(700)} style={styles.actions}>
         <Button
           title={AUTH_TEXT.signInButton}
           onPress={() => submit()}
@@ -135,7 +143,7 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
           accessibilityHint="Signs in with DummyJSON's public demo account"
           testID="signin-demo"
         />
-      </View>
+      </Animated.View>
 
       <View style={styles.footer}>
         <AuthFooterLink
