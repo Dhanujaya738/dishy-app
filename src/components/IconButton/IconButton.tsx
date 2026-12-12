@@ -75,7 +75,11 @@ const createStyles = (colors: ColorTokens) =>
     },
     plain: { backgroundColor: 'transparent' },
     filled: { backgroundColor: colors.primarySoft },
-    scrim: { backgroundColor: colors.scrim },
+    scrim: {
+      backgroundColor: colors.photoButton,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.glassBorder,
+    },
     pressed: { opacity: 0.7 },
     disabled: { opacity: 0.45 },
   });

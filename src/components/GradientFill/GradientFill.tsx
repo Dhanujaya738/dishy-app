@@ -5,20 +5,22 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '@/theme';
 
 /**
- * The gold-to-amber brand gradient, drawn behind its parent's content.
+ * The sunset brand gradient (ember -> raspberry -> violet), drawn behind its
+ * parent's content.
  * Put it first inside a View with `overflow: 'hidden'` and a border radius;
  * it fills the whole parent and ignores touches.
  */
 export function GradientFill() {
   const { colors } = useTheme();
   // Every gradient needs its own id, or two buttons on one screen would share one.
-  const id = `gold-${useId().replace(/:/g, '')}`;
+  const id = `sunset-${useId().replace(/:/g, '')}`;
 
   return (
     <Svg style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={colors.gradientStart} />
+          <Stop offset="0.5" stopColor={colors.gradientMiddle} />
           <Stop offset="1" stopColor={colors.gradientEnd} />
         </LinearGradient>
       </Defs>
@@ -27,21 +29,37 @@ export function GradientFill() {
   );
 }
 
+type PhotoFadeProps = {
+  /** Which edge is darkest. */
+  edge: 'top' | 'bottom';
+  height: number | `${number}%`;
+  /** Opacity of the dark edge, 0-1. */
+  strength?: number;
+};
+
 /**
- * A dark fade from the top edge down to clear, laid over photos so the
- * status bar icons and the back button stay readable on bright pictures.
- * (Some phones, like Xiaomi's HyperOS, also tint the icons by what is under
- * them, so a bright photo would turn them dark.)
+ * A dark fade from one edge to clear, laid over photos so white text, the
+ * status bar icons and buttons stay readable on any picture. A soft fade
+ * looks far better than a hard dark band, and it also hides soft edges on
+ * low-resolution API photos.
+ * (Some phones, like Xiaomi's HyperOS, tint the status bar icons by what is
+ * under them, so a bright photo would turn them dark without this.)
  */
-export function TopScrim({ height }: { height: number }) {
-  const id = `scrim-${useId().replace(/:/g, '')}`;
+export function PhotoFade({ edge, height, strength = 0.5 }: PhotoFadeProps) {
+  const id = `fade-${useId().replace(/:/g, '')}`;
+  const top = edge === 'top';
 
   return (
-    <Svg style={[styles.top, { height }]} pointerEvents="none" accessible={false}>
+    <Svg
+      style={[styles.fill, top ? styles.top : styles.bottom, { height }]}
+      pointerEvents="none"
+      accessible={false}
+    >
       <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#000000" stopOpacity={0.5} />
-          <Stop offset="1" stopColor="#000000" stopOpacity={0} />
+        <LinearGradient id={id} x1="0" y1={top ? '0' : '1'} x2="0" y2={top ? '1' : '0'}>
+          <Stop offset="0" stopColor="#0A0612" stopOpacity={strength} />
+          <Stop offset="0.55" stopColor="#0A0612" stopOpacity={strength * 0.45} />
+          <Stop offset="1" stopColor="#0A0612" stopOpacity={0} />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -50,5 +68,7 @@ export function TopScrim({ height }: { height: number }) {
 }
 
 const styles = StyleSheet.create({
-  top: { position: 'absolute', top: 0, left: 0, right: 0 },
+  fill: { position: 'absolute', left: 0, right: 0 },
+  top: { top: 0 },
+  bottom: { bottom: 0 },
 });

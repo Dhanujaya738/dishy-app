@@ -7,11 +7,11 @@ describe('contrastRatio', () => {
   });
 
   test('same colour on itself is the minimum ratio of 1', () => {
-    expect(contrastRatio('#7A5C14', '#7A5C14')).toBeCloseTo(1, 5);
+    expect(contrastRatio('#C2185B', '#C2185B')).toBeCloseTo(1, 5);
   });
 
   test('argument order does not matter', () => {
-    expect(contrastRatio('#17150F', '#FAF7F0')).toBeCloseTo(contrastRatio('#FAF7F0', '#17150F'));
+    expect(contrastRatio('#1A1225', '#FBF8FF')).toBeCloseTo(contrastRatio('#FBF8FF', '#1A1225'));
   });
 
   test('rejects colours that are not 6-digit hex', () => {
@@ -33,8 +33,9 @@ const textPairs: Array<[keyof ColorTokens, keyof ColorTokens]> = [
   ['primary', 'surface'],
   ['primary', 'primarySoft'],
   ['onAccent', 'accent'],
-  // Main buttons and badges: dark text on both ends of the gold gradient.
+  // Main buttons and badges: white text on every stop of the sunset gradient.
   ['onGradient', 'gradientStart'],
+  ['onGradient', 'gradientMiddle'],
   ['onGradient', 'gradientEnd'],
   ['error', 'background'],
   ['error', 'surface'],

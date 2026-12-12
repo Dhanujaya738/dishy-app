@@ -19,6 +19,8 @@ type ScreenProps = {
    * edge-to-edge, so Android no longer resizes the window by itself.
    */
   keyboardAvoiding?: boolean;
+  /** Decoration drawn behind everything, from the very top edge (e.g. <Aurora />). */
+  backdrop?: React.ReactNode;
   testID?: string;
 };
 
@@ -33,6 +35,7 @@ export function Screen({
   edges = ['top', 'left', 'right'],
   contentStyle,
   keyboardAvoiding = false,
+  backdrop,
   testID,
 }: ScreenProps) {
   const { isDark } = useTheme();
@@ -56,6 +59,7 @@ export function Screen({
     <SafeAreaView edges={edges} style={styles.root} testID={testID}>
       {/* Apps are edge-to-edge, so the screen background shows behind the status bar. */}
       <FocusAwareStatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      {backdrop}
       {keyboardAvoiding ? (
         <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           {body}
