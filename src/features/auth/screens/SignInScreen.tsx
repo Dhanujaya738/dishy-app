@@ -40,10 +40,13 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
     login(values);
   });
 
-  const fillDemoAccount = () => {
-    setValue('username', DEMO_ACCOUNT.username, { shouldValidate: true });
-    setValue('password', DEMO_ACCOUNT.password, { shouldValidate: true });
-    submit();
+  // Signs in straight away. Only the username is shown in the form: typing the
+  // demo password into the password field made Android offer to save it.
+  const signInWithDemo = () => {
+    Keyboard.dismiss();
+    setValue('username', DEMO_ACCOUNT.username);
+    setValue('password', '');
+    login(DEMO_ACCOUNT);
   };
 
   const goToSignUp = () => {
@@ -125,7 +128,7 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
           title={AUTH_TEXT.demoButton}
           variant="secondary"
           icon="zap"
-          onPress={fillDemoAccount}
+          onPress={signInWithDemo}
           disabled={submitting}
           fullWidth
           accessibilityHint="Signs in with DummyJSON's public demo account"

@@ -38,13 +38,15 @@ describe('SignInScreen', () => {
     expect(screen.getByText(VALIDATION_MESSAGES.passwordRequired)).toBeTruthy();
   });
 
-  it('fills in and signs in with the demo account', async () => {
+  it('signs in with the demo account without typing its password into the form', async () => {
     mockFetch({ '/auth/login': [{ status: 200, body: fixtureLoginResponse }] });
     await renderSignIn();
 
     await fireEvent.press(screen.getByTestId('signin-demo'));
 
     expect(screen.getByTestId('signin-username').props.value).toBe(DEMO_ACCOUNT.username);
+    // An empty password field means Android has nothing to offer to save.
+    expect(screen.getByTestId('signin-password').props.value).toBe('');
     await waitFor(() => expect(store.getState().auth.user?.id).toBe(fixtureUser.id));
   });
 
