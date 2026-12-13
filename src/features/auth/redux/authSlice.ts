@@ -47,6 +47,17 @@ const authSlice = createSlice({
       state.error = null;
       state.notice = null;
     },
+    /**
+     * The background check after a restore came back: a fresher profile
+     * and/or a refreshed token. Nothing else about the session changes.
+     */
+    sessionUpdated(state, action: PayloadAction<{ token?: string; user?: AuthUser }>) {
+      if (state.token === null) {
+        return; // Signed out in the meantime: don't bring the session back.
+      }
+      state.token = action.payload.token ?? state.token;
+      state.user = action.payload.user ?? state.user;
+    },
     signUpSuccess(state, action: PayloadAction<AuthNotice>) {
       state.submitting = false;
       state.error = null;
@@ -76,6 +87,7 @@ export const {
   authRequest,
   authFailure,
   loginSuccess,
+  sessionUpdated,
   signUpSuccess,
   signedOut,
   clearAuthMessages,

@@ -1,5 +1,5 @@
 import type { SagaIterator } from 'redux-saga';
-import { call, put, takeLatest } from 'redux-saga/effects';
+import { call, put, select, takeLatest } from 'redux-saga/effects';
 
 import { dummyJsonApi } from '@/api/dummyJsonApi';
 import { getErrorMessage, isAuthError, type ApiError } from '@/api/getErrorMessage';
@@ -7,11 +7,13 @@ import { dispatchThunk } from '@/redux/dispatchThunk';
 import { clearTokens, loadTokens, saveTokens } from '@/services/secureStorage';
 
 import { authApi } from '../api/auth.api';
+import { selectAuthToken } from '../redux/authSelectors';
 import { AUTH_ERRORS, AUTH_NOTICES } from '../constants';
 import {
   authFailure,
   authRequest,
   loginSuccess,
+  sessionUpdated,
   signedOut,
   signUpSuccess,
 } from '../redux/authSlice';
@@ -75,8 +77,10 @@ function* clearSession(): SagaIterator {
 }
 
 /**
- * Runs on app start. Uses the saved token if it is still valid, refreshes it
- * if it expired, and keeps the user signed in while offline.
+ * Runs on app start. Opens the app at once with the saved session, then
+ * checks it in the background: updates the profile if it's valid, refreshes
+ * the token if it expired, keeps the session while offline, and signs out
+ * (with a short explanation) only if the server rejects it.
  */
 export function* restoreSessionSaga(): SagaIterator {
   try {
@@ -88,6 +92,12 @@ export function* restoreSessionSaga(): SagaIterator {
       return;
     }
 
+    // Open the app straight away with the saved session. The check below
+    // runs in the background, so a slow mobile network (the first request
+    // after the phone has been idle can stall for many seconds) never keeps
+    // the user staring at the splash screen.
+    yield put(loginSuccess({ token: tokens.accessToken, user: cachedUser }));
+
     const me: EndpointResult<AuthUser> = yield call(
       dispatchThunk,
       authApi.endpoints.getMe.initiate(tokens.accessToken, {
@@ -97,13 +107,12 @@ export function* restoreSessionSaga(): SagaIterator {
     );
     if (me.data) {
       yield call(saveUser, me.data);
-      yield put(loginSuccess({ token: tokens.accessToken, user: me.data }));
+      yield put(sessionUpdated({ user: me.data }));
       return;
     }
 
     if (!isAuthError(me.error)) {
-      // Offline or server down: trust the saved session so the app still opens.
-      yield put(loginSuccess({ token: tokens.accessToken, user: cachedUser }));
+      // Offline or server down: keep the saved session.
       return;
     }
 
@@ -114,10 +123,16 @@ export function* restoreSessionSaga(): SagaIterator {
     );
     if (refreshed.data) {
       yield call(saveTokens, refreshed.data);
-      yield put(loginSuccess({ token: refreshed.data.accessToken, user: cachedUser }));
+      yield put(sessionUpdated({ token: refreshed.data.accessToken }));
       return;
     }
 
+    // The server really rejected the session: sign out and say why, unless
+    // the user already logged out or into another account meanwhile.
+    const current: string | null = yield select(selectAuthToken);
+    if (current !== tokens.accessToken) {
+      return;
+    }
     yield call(clearSession);
     yield put(signedOut({ tone: 'info', message: AUTH_NOTICES.sessionExpired }));
   } catch {

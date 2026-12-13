@@ -74,6 +74,38 @@ describe('auth sagas', () => {
       expect(store.getState().auth.token).toBeNull();
     });
 
+    test('opens the app at once and checks the session in the background', async () => {
+      // A slow network: the check takes a second to answer.
+      globalThis.fetch = jest.fn(
+        () =>
+          new Promise<Response>(resolve =>
+            setTimeout(
+              () =>
+                resolve(
+                  new Response(JSON.stringify({ ...fixtureUser, firstName: 'Em' }), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json' },
+                  }),
+                ),
+              1000,
+            ),
+          ),
+      ) as unknown as typeof fetch;
+      const store = createAppStore();
+
+      store.dispatch(authSagaActions.restoreSession());
+
+      // Signed in with the saved profile long before the network answers...
+      await waitFor(() => expect(store.getState().auth.token).toBe(fixtureTokens.accessToken), {
+        timeout: 300,
+      });
+      expect(store.getState().auth.user?.firstName).toBe(fixtureUser.firstName);
+      // ...then the fresh profile arrives.
+      await waitFor(() => expect(store.getState().auth.user?.firstName).toBe('Em'), {
+        timeout: 3000,
+      });
+    });
+
     test('a valid token signs the user straight in', async () => {
       mockFetch({ '/auth/me': { status: 200, body: { ...fixtureUser, firstName: 'Em' } } });
       const store = createAppStore();
@@ -107,8 +139,7 @@ describe('auth sagas', () => {
 
       store.dispatch(authSagaActions.restoreSession());
 
-      await waitFor(() => expect(store.getState().auth.restoring).toBe(false));
-      expect(store.getState().auth.token).toBeNull();
+      await waitFor(() => expect(store.getState().auth.token).toBeNull());
       expect(store.getState().auth.notice?.message).toBe(AUTH_NOTICES.sessionExpired);
       await expect(loadTokens()).resolves.toBeNull();
     });
