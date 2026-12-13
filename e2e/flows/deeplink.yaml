@@ -14,7 +14,13 @@ name: Open a shared recipe link
 - openLink: dishy://recipe/52772
 - assertVisible: 'Sign in to open the shared recipe'
 - tapOn:
-    id: signin-demo
+    id: signin-username
+- inputText: emilys
+- tapOn:
+    id: signin-password
+- inputText: emilyspass
+- tapOn:
+    id: signin-submit
 - extendedWaitUntil:
     visible: 'Teriyaki Chicken Casserole'
     timeout: 20000

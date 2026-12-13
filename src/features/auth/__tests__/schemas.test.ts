@@ -1,4 +1,5 @@
-import { DEMO_ACCOUNT, VALIDATION_MESSAGES as M } from '../constants';
+import { TEST_ACCOUNT } from '../../../../test/fixtures/auth';
+import { VALIDATION_MESSAGES as M } from '../constants';
 import { signInSchema, signUpSchema, type SignUpForm } from '../validation/schemas';
 
 /** First error message for a field, or undefined when the field is valid. */
@@ -11,8 +12,8 @@ function errorFor(schema: typeof signInSchema | typeof signUpSchema, data: objec
 }
 
 describe('signInSchema', () => {
-  test('accepts the demo account', () => {
-    expect(signInSchema.safeParse(DEMO_ACCOUNT).success).toBe(true);
+  test('accepts a real DummyJSON login', () => {
+    expect(signInSchema.safeParse(TEST_ACCOUNT).success).toBe(true);
   });
 
   test('asks for both fields when the form is empty', () => {

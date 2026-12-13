@@ -6,10 +6,10 @@ import { dummyJsonApi } from '@/api/dummyJsonApi';
 import { AuthStack } from '@/navigation/AuthStack';
 import { createAppStore, type AppStore } from '@/redux/store';
 
-import { fixtureLoginResponse, fixtureUser } from '../../../../test/fixtures/auth';
+import { fixtureLoginResponse, fixtureUser, TEST_ACCOUNT } from '../../../../test/fixtures/auth';
 import { mockFetch } from '../../../../test/mockFetch';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
-import { DEMO_ACCOUNT, VALIDATION_MESSAGES } from '../constants';
+import { VALIDATION_MESSAGES } from '../constants';
 
 let store: AppStore;
 
@@ -38,16 +38,23 @@ describe('SignInScreen', () => {
     expect(screen.getByText(VALIDATION_MESSAGES.passwordRequired)).toBeTruthy();
   });
 
-  it('signs in with the demo account without typing its password into the form', async () => {
-    mockFetch({ '/auth/login': [{ status: 200, body: fixtureLoginResponse }] });
+  it('signs in with a username and password and stores the user', async () => {
+    const fetchMock = mockFetch({ '/auth/login': [{ status: 200, body: fixtureLoginResponse }] });
     await renderSignIn();
 
-    await fireEvent.press(screen.getByTestId('signin-demo'));
+    await fireEvent.changeText(screen.getByTestId('signin-username'), TEST_ACCOUNT.username);
+    await fireEvent.changeText(screen.getByTestId('signin-password'), TEST_ACCOUNT.password);
+    await fireEvent.press(screen.getByTestId('signin-submit'));
 
-    expect(screen.getByTestId('signin-username').props.value).toBe(DEMO_ACCOUNT.username);
-    // An empty password field means Android has nothing to offer to save.
-    expect(screen.getByTestId('signin-password').props.value).toBe('');
     await waitFor(() => expect(store.getState().auth.user?.id).toBe(fixtureUser.id));
+    const request = fetchMock.mock.calls[0]?.[0] as Request;
+    await expect(request.json()).resolves.toMatchObject(TEST_ACCOUNT);
+  });
+
+  it('has no built-in shortcut login', async () => {
+    await renderSignIn();
+
+    expect(screen.queryByText(/demo/i)).toBeNull();
   });
 
   it('opens the sign up screen', async () => {

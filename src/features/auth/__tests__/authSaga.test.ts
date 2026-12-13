@@ -5,9 +5,14 @@ import { createAppStore as createStore } from '@/redux/store';
 import { clearTokens, loadTokens, saveTokens } from '@/services/secureStorage';
 import { storage } from '@/services/storage';
 
-import { fixtureLoginResponse, fixtureTokens, fixtureUser } from '../../../../test/fixtures/auth';
+import {
+  fixtureLoginResponse,
+  fixtureTokens,
+  fixtureUser,
+  TEST_ACCOUNT,
+} from '../../../../test/fixtures/auth';
 import { mockFetch } from '../../../../test/mockFetch';
-import { AUTH_ERRORS, AUTH_NOTICES, DEMO_ACCOUNT } from '../constants';
+import { AUTH_ERRORS, AUTH_NOTICES } from '../constants';
 import { authSagaActions } from '../saga/authSagaActions';
 import { loadUser, saveUser } from '../utils/userStorage';
 
@@ -37,7 +42,7 @@ describe('auth sagas', () => {
     mockFetch({ '/auth/login': { status: 200, body: fixtureLoginResponse } });
     const store = createAppStore();
 
-    store.dispatch(authSagaActions.login(DEMO_ACCOUNT));
+    store.dispatch(authSagaActions.login(TEST_ACCOUNT));
 
     await waitFor(() => expect(store.getState().auth.token).toBe(fixtureTokens.accessToken));
     expect(store.getState().auth.user).toEqual(fixtureUser);
@@ -159,7 +164,7 @@ describe('auth sagas', () => {
   test('logout clears the Keychain and the saved profile', async () => {
     mockFetch({ '/auth/login': { status: 200, body: fixtureLoginResponse } });
     const store = createAppStore();
-    store.dispatch(authSagaActions.login(DEMO_ACCOUNT));
+    store.dispatch(authSagaActions.login(TEST_ACCOUNT));
     await waitFor(() => expect(store.getState().auth.token).not.toBeNull());
 
     store.dispatch(authSagaActions.logout());
@@ -169,7 +174,7 @@ describe('auth sagas', () => {
     expect(loadUser()).toBeNull();
   });
 
-  test('sign-up shows a welcome notice that points to the demo account', async () => {
+  test('sign-up shows a welcome notice and asks to sign in with an existing user', async () => {
     mockFetch({
       '/users/add': { status: 201, body: { id: 209, firstName: 'Nimal', username: 'nimal_p' } },
     });

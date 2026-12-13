@@ -18,7 +18,7 @@ import { spacing } from '@/theme';
 
 import { AuthFooterLink } from '../components/AuthFooterLink';
 import { AuthLayout } from '../components/AuthLayout';
-import { AUTH_TEXT, DEMO_ACCOUNT } from '../constants';
+import { AUTH_TEXT } from '../constants';
 import { useAuth } from '../hooks/useAuth';
 import { signInSchema, type SignInForm } from '../validation/schemas';
 
@@ -27,7 +27,7 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
   const dispatch = useAppDispatch();
   // Someone opened a shared recipe link before signing in.
   const hasPendingRecipe = useAppSelector(selectPendingRecipeId) !== null;
-  const { control, handleSubmit, setValue, setFocus } = useForm<SignInForm>({
+  const { control, handleSubmit, setFocus } = useForm<SignInForm>({
     resolver: zodResolver(signInSchema),
     defaultValues: { username: '', password: '' },
     // Check a field when the user leaves it, then live while they fix it.
@@ -38,15 +38,6 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
     Keyboard.dismiss();
     login(values);
   });
-
-  // Signs in straight away. Only the username is shown in the form: typing the
-  // demo password into the password field made Android offer to save it.
-  const signInWithDemo = () => {
-    Keyboard.dismiss();
-    setValue('username', DEMO_ACCOUNT.username);
-    setValue('password', '');
-    login(DEMO_ACCOUNT);
-  };
 
   const goToSignUp = () => {
     clearMessages();
@@ -119,16 +110,6 @@ export function SignInScreen({ navigation }: AuthScreenProps<'SignIn'>) {
           loading={submitting}
           fullWidth
           testID="signin-submit"
-        />
-        <Button
-          title={AUTH_TEXT.demoButton}
-          variant="secondary"
-          icon="zap"
-          onPress={signInWithDemo}
-          disabled={submitting}
-          fullWidth
-          accessibilityHint="Signs in with DummyJSON's public demo account"
-          testID="signin-demo"
         />
       </Animated.View>
 

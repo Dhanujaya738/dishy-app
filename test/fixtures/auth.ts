@@ -18,3 +18,6 @@ export const fixtureLoginResponse: LoginResponseDto = {
   ...fixtureUser,
   ...fixtureTokens,
 };
+
+/** DummyJSON's public test user (dummyjson.com/docs/auth). Only tests use it; the app has no built-in login. */
+export const TEST_ACCOUNT = { username: 'emilys', password: 'emilyspass' } as const;

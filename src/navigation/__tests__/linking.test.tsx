@@ -11,7 +11,12 @@ import { createAppStore, type AppStore } from '@/redux/store';
 import { clearTokens, saveTokens } from '@/services/secureStorage';
 import { storage } from '@/services/storage';
 
-import { fixtureLoginResponse, fixtureTokens, fixtureUser } from '../../../test/fixtures/auth';
+import {
+  fixtureLoginResponse,
+  fixtureTokens,
+  fixtureUser,
+  TEST_ACCOUNT,
+} from '../../../test/fixtures/auth';
 import {
   fixtureCategories,
   fixtureMeal,
@@ -78,7 +83,9 @@ describe('opening a shared link', () => {
 
     expect(await screen.findByText('Sign in to open the shared recipe')).toBeTruthy();
 
-    await fireEvent.press(screen.getByTestId('signin-demo'));
+    await fireEvent.changeText(screen.getByTestId('signin-username'), TEST_ACCOUNT.username);
+    await fireEvent.changeText(screen.getByTestId('signin-password'), TEST_ACCOUNT.password);
+    await fireEvent.press(screen.getByTestId('signin-submit'));
 
     expect(await screen.findByTestId('recipe-title')).toHaveTextContent(fixtureMeal.strMeal);
     expect(store.getState().deepLink.pendingRecipeId).toBeNull();

@@ -1,11 +1,5 @@
 /** Every word the auth screens show, in one place. */
 
-/** DummyJSON's public demo account (documented at dummyjson.com/docs/auth). */
-export const DEMO_ACCOUNT = {
-  username: 'emilys',
-  password: 'emilyspass',
-} as const;
-
 export const PASSWORD_MIN_LENGTH = {
   signIn: 6,
   signUp: 8,
@@ -41,7 +35,7 @@ export const AUTH_ERRORS = {
 export const AUTH_NOTICES = {
   sessionExpired: 'Your session expired. Please sign in again.',
   signedUp: (firstName: string) =>
-    `Welcome, ${firstName}! Your account was created. DummyJSON is a demo service that doesn't keep new accounts, so please sign in with the demo account below.`,
+    `Welcome, ${firstName}! Your account was created. Dishy runs on DummyJSON's practice server, which doesn't keep new accounts yet, so for now please sign in with one of its existing users.`,
 } as const;
 
 export const AUTH_TEXT = {
@@ -50,7 +44,6 @@ export const AUTH_TEXT = {
   signInAccent: 'Good food',
   signInSubtitle: 'Sign in to explore 790+ recipes from 30+ cuisines and keep your favourites.',
   signInButton: 'Sign in',
-  demoButton: 'Use demo account',
   noAccount: 'New to Dishy?',
   createAccountLink: 'Create an account',
   signUpTitle: 'Pull up a chair.',

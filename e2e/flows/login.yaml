@@ -1,7 +1,7 @@
-# Sign in with the demo account and land on Home.
+# Sign in with DummyJSON's test user and land on Home.
 # Run: maestro test e2e/flows/login.yaml
 appId: com.dishy.app
-name: Sign in with the demo account
+name: Sign in
 ---
 - launchApp:
     clearState: true
@@ -10,7 +10,13 @@ name: Sign in with the demo account
       id: signin-username
     timeout: 20000
 - tapOn:
-    id: signin-demo
+    id: signin-username
+- inputText: emilys
+- tapOn:
+    id: signin-password
+- inputText: emilyspass
+- tapOn:
+    id: signin-submit
 - extendedWaitUntil:
     visible:
       id: home-search
