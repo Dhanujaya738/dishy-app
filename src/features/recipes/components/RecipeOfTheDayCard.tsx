@@ -6,10 +6,19 @@ import { GradientFill, PhotoFade } from '@/components/GradientFill';
 import { Icon } from '@/components/Icon';
 import { Skeleton } from '@/components/Skeleton';
 import { SmartImage } from '@/components/SmartImage';
-import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
+import {
+  ColorModeScope,
+  lightColors,
+  radius,
+  shadows,
+  spacing,
+  useThemedStyles,
+  type ColorTokens,
+} from '@/theme';
 
 import { RECIPES_TEXT } from '../constants';
 import type { Recipe } from '../types';
+import { categoryFlavour } from '../utils/categoryFlavour';
 import { recipePhotoUrl } from '../utils/recipePhoto';
 
 type RecipeOfTheDayCardProps = {
@@ -23,14 +32,17 @@ const HERO_ASPECT_RATIO = 1.05;
 const FRAME = 2;
 
 /**
- * The cover story of Home: a big photo framed in the sunset gradient, with
- * the name in large serif type on a soft dark fade, so it's readable on any
- * photo.
+ * The cover story of Home: a big photo with the name in large serif type on a
+ * soft dark fade, so it's readable on any photo. The frame, badge and kicker
+ * take the colour of the day's category (ember for beef, berry for desserts,
+ * ocean for seafood...), so the cover changes colour with the dish. "Tap to
+ * cook" is a white pill: the one action on the card stands out from any photo.
  */
 export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps) {
   const styles = useThemedStyles(createStyles);
   const details = [recipe.area, recipe.category].filter(Boolean).join(' · ');
   const counts = RECIPES_TEXT.summary(recipe.ingredients.length, recipe.steps.length);
+  const flavour = categoryFlavour(recipe.category);
 
   return (
     <Pressable
@@ -41,7 +53,7 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
       testID="recipe-of-the-day"
       style={({ pressed }) => [styles.frame, pressed && styles.pressed]}
     >
-      <GradientFill />
+      <GradientFill flavour={flavour} />
       <View style={styles.card}>
         <SmartImage
           uri={recipePhotoUrl(recipe.id, recipe.imageUrl)}
@@ -50,7 +62,7 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
         />
         <PhotoFade edge="bottom" height="72%" strength={0.92} />
         <View style={styles.badge}>
-          <GradientFill />
+          <GradientFill flavour={flavour} />
           <Icon name="sun" size={15} color="onGradient" />
           <AppText variant="label" color="onGradient" style={styles.badgeText}>
             {RECIPES_TEXT.recipeOfTheDay.toUpperCase()}
@@ -58,9 +70,12 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
         </View>
         <View style={styles.caption}>
           {details ? (
-            <AppText variant="label" color="onScrim" style={styles.kicker}>
-              {details.toUpperCase()}
-            </AppText>
+            // The bright (dark-theme) shade of the flavour reads on the dark fade.
+            <ColorModeScope mode="dark">
+              <AppText variant="label" flavour={flavour} style={styles.kicker}>
+                {details.toUpperCase()}
+              </AppText>
+            </ColorModeScope>
           ) : null}
           <AppText variant="display" color="onScrim" numberOfLines={2}>
             {recipe.name}
@@ -69,13 +84,15 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
             <AppText variant="caption" color="onScrim" style={styles.counts}>
               {counts}
             </AppText>
-            <View style={styles.cta}>
-              <GradientFill />
-              <AppText variant="label" color="onGradient">
-                {RECIPES_TEXT.tapToCook}
-              </AppText>
-              <Icon name="arrow-right" size={16} color="onGradient" />
-            </View>
+            {/* White pill, so the deep (light-theme) shade of the flavour is used. */}
+            <ColorModeScope mode="light">
+              <View style={styles.cta}>
+                <AppText variant="label" flavour={flavour}>
+                  {RECIPES_TEXT.tapToCook}
+                </AppText>
+                <Icon name="arrow-right" size={16} flavour={flavour} />
+              </View>
+            </ColorModeScope>
           </View>
         </View>
       </View>
@@ -98,7 +115,6 @@ const createStyles = (colors: ColorTokens) =>
       padding: FRAME,
       borderRadius: radius.xl,
       overflow: 'hidden',
-      backgroundColor: colors.gradientMiddle,
       ...shadows.raised,
     },
     card: {
@@ -109,7 +125,7 @@ const createStyles = (colors: ColorTokens) =>
     pressed: { opacity: 0.92, transform: [{ scale: 0.985 }] },
     image: { width: '100%', aspectRatio: HERO_ASPECT_RATIO },
     skeleton: { aspectRatio: HERO_ASPECT_RATIO },
-    // Solid sunset-gradient pill: bold enough to stand out on any photo.
+    // Solid pill in the category colour: bold enough to stand out on any photo.
     badge: {
       position: 'absolute',
       top: spacing.lg,
@@ -149,7 +165,8 @@ const createStyles = (colors: ColorTokens) =>
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm + 2,
       borderRadius: radius.pill,
-      overflow: 'hidden',
-      backgroundColor: colors.gradientMiddle,
+      // White in both themes: the light theme's card colour.
+      backgroundColor: lightColors.surface,
+      ...shadows.raised,
     },
   });
