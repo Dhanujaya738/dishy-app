@@ -41,7 +41,14 @@ export function GradientStroke({ thickness, cornerRadius, flavour }: GradientStr
       }}
     >
       {size ? (
-        <Svg width={size.width} height={size.height}>
+        // The canvas stretches to the exact (fractional) size of the parent; sizing it
+        // from the measured numbers rounded it down, leaving a 2 px sliver of the photo
+        // outside the frame on the right edge.
+        <Svg
+          style={StyleSheet.absoluteFill}
+          viewBox={`0 0 ${size.width} ${size.height}`}
+          preserveAspectRatio="none"
+        >
           <Defs>
             <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
               {stops.map(([offset, color]) => (
