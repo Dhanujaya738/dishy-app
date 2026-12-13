@@ -17,6 +17,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Aurora, GradientRing } from '@/components/GradientFill';
 import { ErrorState } from '@/components/ErrorState';
 import { Screen } from '@/components/Screen';
+import { useStatusBarScrim } from '@/components/StatusBarScrim';
 import { SearchBar } from '@/components/SearchBar';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { HomeScreenProps } from '@/navigation/types';
@@ -52,6 +53,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
 
   // Tapping the Home tab while already on Home scrolls back to the top.
   const listRef = useRef<FlatList<RecipeSummary>>(null);
+  const { onScroll, scrim, topInset } = useStatusBarScrim();
   useScrollToTop(listRef);
 
   const [category, setCategory] = useState(DEFAULT_CATEGORY);
@@ -223,7 +225,12 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   };
 
   return (
-    <Screen padded={false} backdrop={<Aurora height={AURORA_HEIGHT} />}>
+    <Screen
+      padded={false}
+      // The list scrolls under the status bar; the scrim covers it once scrolled.
+      edges={['left', 'right']}
+      backdrop={<Aurora height={AURORA_HEIGHT} />}
+    >
       <FlatList
         ref={listRef}
         // Changing the column count needs a fresh list (React Native rule).
@@ -235,7 +242,9 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
         columnWrapperStyle={styles.row}
         ListHeaderComponent={header}
         ListEmptyComponent={emptyContent()}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingTop: topInset + spacing.lg }]}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
@@ -252,6 +261,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
         }
         testID="home-list"
       />
+      {scrim}
     </Screen>
   );
 }
@@ -259,7 +269,6 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: layout.screenGutter,
-    paddingTop: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: GRID_GAP,
   },

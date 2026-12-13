@@ -7,6 +7,7 @@ import { AppText } from '@/components/AppText';
 import { EmptyState } from '@/components/EmptyState';
 import { Aurora } from '@/components/GradientFill';
 import { Screen } from '@/components/Screen';
+import { useStatusBarScrim } from '@/components/StatusBarScrim';
 import type { RecipeSummary } from '@/features/recipes/types';
 import type { FavouritesScreenProps } from '@/navigation/types';
 import { useAppSelector } from '@/redux/hooks';
@@ -24,6 +25,7 @@ import { selectFavourites } from '../redux/favouritesSelectors';
 export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourites'>) {
   const favourites = useAppSelector(selectFavourites);
   const listRef = useRef<FlatList<RecipeSummary>>(null);
+  const { onScroll, scrim, topInset } = useStatusBarScrim();
   useScrollToTop(listRef);
 
   const openRecipe = useCallback(
@@ -41,7 +43,12 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
   );
 
   return (
-    <Screen padded={false} backdrop={<Aurora height={360} />}>
+    <Screen
+      padded={false}
+      // The list scrolls under the status bar; the scrim covers it once scrolled.
+      edges={['left', 'right']}
+      backdrop={<Aurora height={360} />}
+    >
       <Animated.FlatList
         ref={listRef}
         data={favourites}
@@ -71,10 +78,17 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
             testID="favourites-empty"
           />
         }
-        contentContainerStyle={[styles.content, favourites.length === 0 && styles.emptyContent]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: topInset + spacing.lg },
+          favourites.length === 0 && styles.emptyContent,
+        ]}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         testID="favourites-list"
       />
+      {scrim}
     </Screen>
   );
 }
@@ -82,7 +96,6 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: layout.screenGutter,
-    paddingTop: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: spacing.md,
   },

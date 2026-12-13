@@ -1,0 +1,1 @@
+export { useStatusBarScrim } from './useStatusBarScrim';
