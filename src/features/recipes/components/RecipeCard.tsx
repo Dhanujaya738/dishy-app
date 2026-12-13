@@ -23,9 +23,9 @@ type RecipeCardProps = {
 
 /**
  * Grid card in an editorial style: the photo fills the whole card and the
- * name sits on a soft dark fade at the bottom, with a small category
- * pill in the category's colour. The heart sits next to the card button, not inside it, so screen
- * readers can reach both.
+ * name sits on a soft dark fade at the bottom; a small pill in the category's
+ * colour sits top-left, level with the heart. The heart sits next to the
+ * card button, not inside it, so screen readers can reach both.
  */
 export const RecipeCard = memo(function RecipeCardInner({
   recipe,
@@ -47,15 +47,15 @@ export const RecipeCard = memo(function RecipeCardInner({
       >
         <SmartImage uri={recipePhotoUrl(recipe.id, recipe.imageUrl)} style={styles.image} />
         <PhotoFade edge="bottom" height="65%" strength={0.88} />
+        {recipe.category ? (
+          <View style={styles.pill}>
+            <GradientFill flavour={categoryFlavour(recipe.category)} />
+            <AppText variant="caption" color="onGradient" numberOfLines={1}>
+              {recipe.category}
+            </AppText>
+          </View>
+        ) : null}
         <View style={styles.caption}>
-          {recipe.category ? (
-            <View style={styles.pill}>
-              <GradientFill flavour={categoryFlavour(recipe.category)} />
-              <AppText variant="caption" color="onGradient" numberOfLines={1}>
-                {recipe.category}
-              </AppText>
-            </View>
-          ) : null}
           <AppText variant="bodyStrong" color="onScrim" numberOfLines={2}>
             {recipe.name}
           </AppText>
@@ -79,6 +79,10 @@ export function RecipeCardSkeleton({ width }: { width: number }) {
   );
 }
 
+/** The round heart button in the top-right corner (see FavouriteButton). */
+const HEART_SIZE = 36;
+const PILL_HEIGHT = 26;
+
 const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
     card: {
@@ -97,10 +101,16 @@ const createStyles = (colors: ColorTokens) =>
       gap: spacing.xs,
     },
     // Solid pill in the category's food colour, so categories read at a glance.
+    // It sits in a fixed spot, centred on the heart's line, so every card in
+    // the grid lines up whatever the length of the title.
     pill: {
-      alignSelf: 'flex-start',
-      paddingHorizontal: spacing.sm,
-      paddingVertical: 2,
+      position: 'absolute',
+      top: spacing.sm + (HEART_SIZE - PILL_HEIGHT) / 2,
+      left: spacing.sm,
+      maxWidth: '70%',
+      height: PILL_HEIGHT,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.sm + 2,
       borderRadius: radius.pill,
       overflow: 'hidden',
       borderWidth: StyleSheet.hairlineWidth,
