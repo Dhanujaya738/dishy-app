@@ -17,7 +17,7 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
 ## Features
 
 - **Sign in and sign up** with form validation and clear error messages. The login is real (DummyJSON) and sign-up is simulated.
-  - A **"Try the demo account"** button fills in the test user.
+  - A **"Use demo account"** button signs in with the public test user in one tap.
   - The login token is kept in the **Keychain / Keystore**, so you stay signed in after a restart.
   - When the token expires it is refreshed on its own.
 - **Home:**
@@ -40,16 +40,53 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
   - Skeleton loaders while content loads.
   - "No connection" and timeout messages with **Try again**.
   - "No recipes found" with **Clear search**, and "We couldn't find that recipe" for bad links.
-- **"Sunset" look:** a deep plum night mode and a lavender-white day mode, with an ember to raspberry to violet gradient on the main buttons, the open tab, step numbers and the avatar, plus a soft "aurora" glow behind the top of each screen. Home has a magazine-style cover recipe, round photo tiles for categories and full-photo recipe cards, and the tab bar floats. Recipe pages show the ingredient, step and cuisine counts as tiles. Photos always load at their original size (TheMealDB's resized copies were blurry), and Fraunces is used for display titles.
+- **"Sunset" look with food colours:**
+  - A deep plum night mode and a lavender-white day mode. The ember to raspberry to violet **sunset gradient** is the brand colour, kept for the main buttons, the logo and the Home tab.
+  - Around it is a small **food palette** (herb green, saffron, ocean, berry, plum, ember), and each colour has one job everywhere. Each category has its own colour (beef is ember, seafood ocean, desserts berry, vegetarian herb), shown on its round tile, the tag on every recipe card and the recipe page. On a recipe, ingredients are green (like the ticks), steps are saffron (like the step numbers), cuisine is ocean, and everything about sharing is ocean blue.
+  - Home has a magazine-style cover recipe, round photo tiles for categories and full-photo recipe cards, and the tab bar floats with each tab lighting up in its own colour. Fraunces is used for display titles and Inter for everything else.
 - **Sharp photos everywhere:** I measured the sharpness of all 790+ TheMealDB photos. Where a photo was a blurry video still or a tiny original (for example the halloumi burgers and Ayam Percik), the app ships a sharp, freely licensed photo of the same dish from Wikimedia Commons instead. Authors are credited on the recipe page and in [docs/PHOTO_CREDITS.md](docs/PHOTO_CREDITS.md).
 - **Sign in that sells the food:** always dark, like a film poster. A tilted wall of dish photos drifts slowly across the top and fades into the page, the app icon sits in a sunset-gradient ring where they meet, and a centred serif headline, "Good food starts here.", sits on solid colour above a short form, so every word is easy to read (the photos stop moving when the phone's "reduce motion" setting is on).
-- **A cover-worthy recipe of the day:** instead of a random pick that could land on a dull photo, Home rotates through 14 hand-picked recipes with the sharpest, most colourful photos, one per day, under a bold sunset-gradient "Recipe of the day" badge.
+- **A cover-worthy recipe of the day:** instead of a random pick that could land on a dull photo, Home rotates through 14 hand-picked recipes with the sharpest, most colourful photos, one per day. The card takes the colour of that day's category (frame, badge and label), and "Tap to cook" is a white pill so the one action on the card stands out.
 - **Survives a flaky connection:** if a request can't connect, or hangs on a connection the mobile network silently dropped, the app quietly tries once more on a fresh connection before showing "Can't reach the kitchen".
 - **Light and dark mode** follow the system. You can also switch it with the dark mode toggle on the Profile tab, and the choice is remembered.
 - **Accessibility:**
   - Labels, roles and states on every control, and touch targets of at least 48 dp.
   - Text follows the phone's font size, capped at 1.3× so layouts don't break.
   - Every text colour pair is checked for WCAG AA contrast in a unit test.
+
+## Assignment checklist
+
+Where each requirement of the brief is in the code.
+
+| Requirement                                                       | Where                                                                                                                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Login and registration with validation                            | `features/auth/screens/`, zod rules in `features/auth/validation/schemas.ts`, react-hook-form via `components/TextField/FormTextField.tsx` |
+| User's name shown after login                                     | Home greeting ("Good evening, Emily") and the Profile screen                                                                               |
+| Token stored securely, logout clears it                           | `services/secureStorage.ts` (react-native-keychain), `clearSession` in `features/auth/saga/authSaga.ts`                                    |
+| DummyJSON auth, simulated sign-up                                 | `features/auth/api/` (`/auth/login`, `/auth/me`, `/auth/refresh`, `POST /users/add`, then back to Sign in)                                 |
+| Separate auth flow, bottom tabs, Home → Details stack             | `navigation/RootNavigator.tsx`, `AuthStack.tsx`, `MainTabs.tsx`, `HomeStack.tsx`                                                           |
+| Typed route params                                                | `navigation/types.ts` (`RecipeDetail: { recipeId: string }`)                                                                               |
+| API items as cards with image, title and status                   | `features/recipes/components/RecipeCard.tsx` (photo, name, category tag)                                                                   |
+| Loading, error with retry, empty states                           | Skeletons, "No connection" + **Try again**, "No recipes found" + **Clear search** in `HomeScreen.tsx`, the same on Details and Favourites  |
+| Details gets only an id and loads its own data                    | `RecipeDetailScreen.tsx` uses `useGetRecipeQuery(recipeId)`                                                                                |
+| Favourite toggle on Details                                       | The Save button in the bottom bar                                                                                                          |
+| Redux Toolkit + RTK Query + Redux-Saga, explained                 | `redux/`, `api/`, each feature's `saga/`; see [State management choice](#state-management-choice)                                          |
+| Add/remove favourites from the list and Details, a Favourites tab | Heart on every card, Save on Details, remove with Undo on the Favourites tab                                                               |
+| Favourites survive a restart                                      | `features/favourites/saga/favouritesSaga.ts` saves to MMKV per account                                                                     |
+| Theme tokens in one place                                         | `src/theme/` (colours, flavours, spacing, typography, radius, shadows)                                                                     |
+| Feather icons for all icons                                       | `components/Icon/` (the only icon component); no other icon set is installed                                                               |
+| Responsive, touch targets ≥ 48 dp                                 | 2 or 3 grid columns by width, forms capped at 480 dp on tablets, `layout.minTouchTarget = 48`                                              |
+| TypeScript, feature folders, ESLint with no errors                | `tsconfig.json` (strict), `src/features/*`, `yarn lint` with `--max-warnings 0`                                                            |
+| At least 3 meaningful tests                                       | 30 test files, 260+ tests (Jest + React Native Testing Library), plus Maestro flows in `e2e/flows/`                                        |
+| AI usage write-up                                                 | [AI_USAGE.md](AI_USAGE.md)                                                                                                                 |
+| Key decisions in my own words                                     | [Key decisions](#key-decisions)                                                                                                            |
+| Twist: share & deep link                                          | [How share & deep link works](#how-share--deep-link-works)                                                                                 |
+
+### Bonus feature
+
+**Chosen bonus: a dark mode toggle that is remembered after restart.** The switch is on the Profile tab; the choice (light, dark or follow the phone) is saved in MMKV by `theme/themeStorage.ts` and read back before the first screen draws, so the app never flashes the wrong theme.
+
+The app also has the other two bonus ideas, but I'm only counting one: a Reanimated heart burst with haptics when you save a recipe, and React Native Testing Library component tests on top of the required ones.
 
 ## Screenshots
 
@@ -63,19 +100,19 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
 
 ## Tech stack
 
-| Area                       | Choice                                                                                                         |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Framework                  | React Native **0.87** (CLI, New Architecture, Hermes), React 19                                                |
-| Language                   | TypeScript (strict)                                                                                            |
-| Navigation                 | React Navigation 7: native stack and bottom tabs, typed params, deep linking                                   |
-| Server data                | Redux Toolkit **RTK Query** (TheMealDB, DummyJSON)                                                             |
-| App state and side effects | Redux Toolkit slices and **redux-saga**                                                                        |
-| Storage                    | `react-native-keychain` (token), `react-native-mmkv` (user, favourites, theme)                                 |
-| Forms                      | react-hook-form and **zod** schemas                                                                            |
-| Motion                     | Reanimated 4, haptic feedback                                                                                  |
-| UI                         | Own design tokens and components, Feather icons (Ionicons only for the filled heart), Fraunces and Inter fonts |
-| Sharing                    | React Native `Share`, `react-native-qrcode-svg`                                                                |
-| Quality                    | ESLint, Prettier, husky + lint-staged pre-commit, Jest + React Native Testing Library, Maestro flows           |
+| Area                       | Choice                                                                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework                  | React Native **0.87** (CLI, New Architecture, Hermes), React 19                                                                         |
+| Language                   | TypeScript (strict)                                                                                                                     |
+| Navigation                 | React Navigation 7: native stack and bottom tabs, typed params, deep linking                                                            |
+| Server data                | Redux Toolkit **RTK Query** (TheMealDB, DummyJSON)                                                                                      |
+| App state and side effects | Redux Toolkit slices and **redux-saga**                                                                                                 |
+| Storage                    | `react-native-keychain` (token), `react-native-mmkv` (user, favourites, theme)                                                          |
+| Forms                      | react-hook-form and **zod** schemas                                                                                                     |
+| Motion                     | Reanimated 4, haptic feedback                                                                                                           |
+| UI                         | Own design tokens and components, Feather icons only (the filled heart is the Feather outline drawn with SVG), Fraunces and Inter fonts |
+| Sharing                    | React Native `Share`, `react-native-qrcode-svg`                                                                                         |
+| Quality                    | ESLint, Prettier, husky + lint-staged pre-commit, Jest + React Native Testing Library, Maestro flows                                    |
 
 ## Getting started
 
@@ -250,13 +287,18 @@ Five rules I followed on every screen:
 4. **The main action is always in reach.** Save and Share stay pinned to the bottom of the details screen, where your thumb is.
 5. **Friendly, short words.** For example, "Can't reach the kitchen. Check your internet connection and try again." All wording lives in each feature's `constants.ts`.
 
-### Usability testing
+### Testing on a real phone
 
-I gave the app to friends without explaining anything and asked them to: (1) sign in, (2) find a chicken recipe, (3) save it, (4) find it again, and (5) share it.
+I used the app on my own phone (Redmi Note 12 Pro) after every feature, and these are the problems I found that way and fixed:
 
-| What confused them                   | What I changed |
-| ------------------------------------ | -------------- |
-| _to be added after the hallway test_ |                |
+| What I noticed                                                                                      | What I changed                                                                                 |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Some recipe photos were blurry (TheMealDB's resized copies and old video stills)                    | Load the original photos, and ship sharp, credited Wikimedia Commons photos for the worst ones |
+| The random recipe of the day sometimes landed on a dull photo                                       | A hand-picked list of 14 cover recipes, one per day                                            |
+| Category tags on the grid sat at different heights when one title was one line and the next was two | The tag moved to a fixed spot, top-left, level with the heart                                  |
+| Signing in right after logging out sometimes failed with "Can't reach the kitchen"                  | A request that can't connect or times out is tried once more on a fresh connection             |
+| The sign-in text was hard to read over the photos                                                   | Photos fade out above the headline, so all text sits on solid colour                           |
+| Everything was the same pink, so nothing stood out                                                  | The food colour palette, with one job per colour                                               |
 
 ## Testing
 

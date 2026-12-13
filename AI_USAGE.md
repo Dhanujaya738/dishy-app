@@ -14,6 +14,7 @@ AI tools were allowed for this assignment. This file says honestly how I used th
 | Scaffolding | First drafts of components, slices, sagas, RTK Query endpoints and navigators, which I then read, changed and tested.                                        |
 | Tests       | Ideas for edge cases, such as bad deep links (`dishy://recipe/abc`, ids that are too long), offline session restore and token refresh. Drafts of Jest tests. |
 | Debugging   | Reading build errors, Metro errors and `adb logcat` output, and finding why something worked in Jest but not on my phone.                                    |
+| Design      | Trying out colour themes and layouts and showing them on my phone, then I picked or rejected them.                                                           |
 | Docs        | A first draft of this README, which I checked against the code.                                                                                              |
 
 I ran every change on my own phone (Redmi Note 12 Pro) and the pre-commit hook (ESLint, Prettier, `tsc`) checked every commit. I did not commit anything I couldn't explain.
@@ -31,13 +32,28 @@ I ran every change on my own phone (Redmi Note 12 Pro) and the pre-commit hook (
    - The first `SmartImage` faded photos in with React Native's old `Animated` API. Inside the Favourites list, which uses Reanimated layout animations, some photos never appeared.
    - **Fix:** moved the fade to Reanimated, so all motion in the app uses one library.
 4. **A colour suggestion failed accessibility.**
-   - A proposed green for success text looked fine but failed WCAG AA contrast on the cream background.
+   - A proposed green for success text looked fine but failed WCAG AA contrast on the light background.
    - My contrast unit test (`theme/__tests__/contrast.test.ts`) caught it, and I darkened the colour until it passed.
 5. **An API that no longer exists.**
+
    - The bottom sheet used `StyleSheet.absoluteFillObject`, which isn't in React Native 0.87's types.
    - The typecheck caught it, and I switched to `StyleSheet.absoluteFill`.
+
+6. **An icon rule the AI broke.**
+   - For the filled "saved" heart the AI added Ionicons, because the Feather font only has an outline heart.
+   - The brief says Feather icons for **all** icons, so when I went through the requirements one by one I caught it.
+   - **Fix:** the heart is now Feather's own heart path drawn with `react-native-svg` (`components/Icon/FeatherHeart.tsx`) and filled when saved, and I removed Ionicons from the project.
+7. **Retrying only "no connection" errors wasn't enough.**
+   - The AI's first retry helper only retried requests that failed to connect, and said timeouts should not be retried.
+   - On my phone the first sign-in after logging out still failed. The second try always worked, so I had it look closer: mobile networks drop idle connections silently and the request hangs on the dead one until it times out.
+   - **Fix:** timeouts are retried once too, each try is capped at 8 s, and `api/__tests__/retryOnNetworkError.test.ts` checks both cases and that wrong passwords are not retried.
+8. **Design suggestions I rejected.**
+   - The sign-in screen went through several versions I didn't like: a headline with a rolling gradient word, one giant "Hungry?" word, and a full-screen photo slideshow. I asked for real screenshots of options side by side and picked the centred layout with the app icon and a calm headline.
+   - The first recipe grid put the category tag on top of the title, so tags in the same row sat at different heights. I noticed it on my phone and had it moved to a fixed spot next to the heart.
+   - Everything was one pink gradient. I asked for colours with a meaning, which became the food colour palette in `theme/flavours.ts`, and I checked every new colour with the contrast test.
 
 ## What I learned
 
 - A passing Jest test doesn't mean the feature works. Two of the bugs above (share message, zod bundle) only showed up on a real phone, so I tested on the device after every feature.
+- Design needs a person's eye. The AI could make many versions quickly, but deciding which one looked right, and spotting things like misaligned tags, was my job.
 - The AI is fast at first drafts, but I had to check each one against the current library versions (React Native 0.87, React Navigation 7, Reanimated 4), because some suggestions came from older APIs.
