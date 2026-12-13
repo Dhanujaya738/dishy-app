@@ -8,6 +8,7 @@ import type { RecipeSummary } from '@/features/recipes/types';
 import { radius, shadows, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import { RecipeFavouriteButton } from './RecipeFavouriteButton';
+import { categoryFlavour } from '@/features/recipes/utils/categoryFlavour';
 import { recipePhotoUrl } from '@/features/recipes/utils/recipePhoto';
 
 type FavouriteRowProps = {
@@ -40,7 +41,9 @@ export const FavouriteRow = memo(function FavouriteRowInner({
           <AppText variant="bodyStrong" numberOfLines={2}>
             {recipe.name}
           </AppText>
-          {recipe.category ? <Tag label={recipe.category} /> : null}
+          {recipe.category ? (
+            <Tag label={recipe.category} flavour={categoryFlavour(recipe.category)} />
+          ) : null}
         </View>
       </Pressable>
       <RecipeFavouriteButton recipe={recipe} />
