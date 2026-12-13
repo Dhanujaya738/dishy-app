@@ -95,8 +95,10 @@ export function FloatingTabBar({
                     color={focused ? 'onGradient' : 'textMuted'}
                   />
                   {badge !== undefined ? (
-                    <View style={styles.badge}>
-                      <AppText style={styles.badgeText} color="onAccent">
+                    // On the coloured pill of the open tab the badge flips to a
+                    // light chip, so it doesn't vanish into the gradient.
+                    <View style={[styles.badge, focused && styles.badgeOnPill]}>
+                      <AppText style={styles.badgeText} color={focused ? 'primary' : 'onAccent'}>
                         {String(badge)}
                       </AppText>
                     </View>
@@ -161,6 +163,10 @@ const createStyles = (colors: ColorTokens) =>
       borderWidth: 1.5,
       borderColor: colors.surface,
       backgroundColor: colors.accent,
+    },
+    badgeOnPill: {
+      borderColor: 'transparent',
+      backgroundColor: colors.surface,
     },
     badgeText: { fontFamily: fontFamily.bold, fontSize: 10, lineHeight: 12 },
   });
