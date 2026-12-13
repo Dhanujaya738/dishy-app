@@ -3,12 +3,12 @@ import type { ColorMode } from './ThemeProvider';
 /**
  * "Flavour" colours: a small supporting palette taken from food itself, so
  * the app isn't one colour everywhere. The sunset gradient stays the brand
- * colour (main buttons, the logo); flavours give each kind of thing its own
- * colour and keep it everywhere:
+ * colour (main buttons such as Sign in and Share, the logo); flavours give
+ * each kind of thing its own colour and keep it everywhere:
  *
  *   herb    green   ingredients, vegetarian / vegan / sides
  *   saffron amber   steps, chicken, breakfast, pasta
- *   ocean   teal    cuisine, seafood, sharing
+ *   ocean   teal    cuisine, seafood
  *   berry   rose    desserts, pork
  *   plum    violet  lamb, goat
  *   ember   orange  beef, the cooking video
@@ -24,11 +24,11 @@ export type FlavourColors = { from: string; to: string; text: string; soft: stri
 
 const GRADIENTS: Record<Flavour, { from: string; to: string }> = {
   herb: { from: '#15803D', to: '#0F766E' },
-  saffron: { from: '#B45309', to: '#C2410C' },
+  saffron: { from: '#A16207', to: '#B45309' },
   ocean: { from: '#0E7490', to: '#1D4ED8' },
   berry: { from: '#BE123C', to: '#C026D3' },
   plum: { from: '#6D28D9', to: '#9333EA' },
-  ember: { from: '#C2410C', to: '#DC2626' },
+  ember: { from: '#C2410C', to: '#B91C1C' },
 };
 
 const TEXT: Record<ColorMode, Record<Flavour, string>> = {
