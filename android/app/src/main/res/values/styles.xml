@@ -2,7 +2,7 @@
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <!-- Champagne (or near-black) background while the app starts, matching the first screen. -->
+        <!-- Near-black (or light) background while the app starts, matching the first screen. -->
         <item name="android:windowBackground">@color/splash_background</item>
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     </style>
