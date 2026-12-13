@@ -10,15 +10,15 @@ type SnackbarProps = {
   message: string;
   actionLabel?: string;
   onAction: () => void;
-  /** Extra bottom space requested by the current screen. */
-  lift?: number;
+  /** Height of the bar at the bottom of the screen (tab bar or a screen's own bar), 0 if none. */
+  offset?: number;
 };
 
 /**
  * Short message at the bottom, just above the tab bar. Slides in and out
  * (Reanimated skips the motion when the phone's "reduce motion" is on).
  */
-export function Snackbar({ message, actionLabel, onAction, lift = 0 }: SnackbarProps) {
+export function Snackbar({ message, actionLabel, onAction, offset = 0 }: SnackbarProps) {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
 
@@ -28,7 +28,7 @@ export function Snackbar({ message, actionLabel, onAction, lift = 0 }: SnackbarP
       exiting={FadeOutDown.duration(150)}
       accessibilityLiveRegion="polite"
       testID="snackbar"
-      style={[styles.bar, { bottom: insets.bottom + layout.tabBarHeight + lift + spacing.sm }]}
+      style={[styles.bar, { bottom: (offset > 0 ? offset : insets.bottom) + spacing.sm }]}
     >
       <AppText style={styles.message} numberOfLines={2}>
         {message}

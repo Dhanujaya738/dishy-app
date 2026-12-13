@@ -24,6 +24,8 @@ type SnackbarContextValue = {
   hide: () => void;
   /** Extra space a screen needs at the bottom, e.g. for its own action bar. */
   setLift: (height: number) => void;
+  /** The tab bar reports its real height (0 while it is hidden). */
+  setTabBarHeight: (height: number) => void;
 };
 
 /** How long a snackbar stays: longer when there is something to tap. */
@@ -39,6 +41,7 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
   const [current, setCurrent] = useState<(SnackbarOptions & { id: number }) | null>(null);
   const nextId = useRef(0);
   const [lift, setLift] = useState(0);
+  const [tabBarHeight, setTabBarHeight] = useState(0);
 
   const hide = useCallback(() => setCurrent(null), []);
 
@@ -64,7 +67,7 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [current, hide]);
 
-  const value = useMemo(() => ({ show, hide, setLift }), [show, hide]);
+  const value = useMemo(() => ({ show, hide, setLift, setTabBarHeight }), [show, hide]);
 
   return (
     <SnackbarContext.Provider value={value}>
@@ -75,7 +78,9 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
             key={current.id}
             message={current.message}
             actionLabel={current.actionLabel}
-            lift={lift}
+            // Sits just above whatever is at the bottom: the tab bar, or a
+            // screen's own bar (the recipe page's Save / Share).
+            offset={Math.max(lift, tabBarHeight)}
             onAction={() => {
               hide();
               current.onAction?.();

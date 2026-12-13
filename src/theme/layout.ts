@@ -10,6 +10,4 @@ export const layout = {
   maxFontScale: 1.3,
   /** Screen width from which we treat the device as a tablet (more grid columns). */
   tabletMinWidth: 600,
-  /** Height of the bottom tab bar without the phone's own inset (React Navigation's default). */
-  tabBarHeight: 49,
 } as const;

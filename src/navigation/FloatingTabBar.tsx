@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
@@ -6,6 +6,7 @@ import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { AppText } from '@/components/AppText';
 import { GradientFill } from '@/components/GradientFill';
 import { Icon, type IconName } from '@/components/Icon';
+import { useSnackbar } from '@/components/Snackbar';
 import {
   fontFamily,
   radius,
@@ -46,16 +47,30 @@ export function FloatingTabBar({
   icons,
 }: FloatingTabBarProps) {
   const styles = useThemedStyles(createStyles);
+  const { setTabBarHeight } = useSnackbar();
 
   // A recipe page has its own Save / Share bar, so the tabs step aside there.
   const focusedRoute = state.routes[state.index];
-  if (focusedRoute && FULL_SCREEN_ROUTES.has(getFocusedRouteNameFromRoute(focusedRoute) ?? '')) {
+  const hidden =
+    focusedRoute !== undefined &&
+    FULL_SCREEN_ROUTES.has(getFocusedRouteNameFromRoute(focusedRoute) ?? '');
+
+  // Tell the snackbar how tall the bar is, so messages sit just above it.
+  useEffect(() => {
+    if (hidden) {
+      setTabBarHeight(0);
+    }
+  }, [hidden, setTabBarHeight]);
+  useEffect(() => () => setTabBarHeight(0), [setTabBarHeight]);
+
+  if (hidden) {
     return null;
   }
 
   return (
     <View
       style={[styles.outer, { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs }]}
+      onLayout={event => setTabBarHeight(Math.round(event.nativeEvent.layout.height))}
     >
       <View style={styles.bar} accessibilityRole="tablist">
         {state.routes.map((route, index) => {
