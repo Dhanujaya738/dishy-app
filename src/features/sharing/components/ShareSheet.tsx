@@ -5,7 +5,7 @@ import { AppText } from '@/components/AppText';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
-import { layout, radius, spacing, useFlavour, useThemedStyles, type ColorTokens } from '@/theme';
+import { layout, radius, spacing, useThemedStyles, type ColorTokens } from '@/theme';
 
 import { SHARING_TEXT } from '../constants';
 import { buildRecipeLink } from '../utils/recipeLink';
@@ -39,13 +39,7 @@ export function ShareSheet({ visible, onClose, recipe, onShareLink }: ShareSheet
       {showQr ? (
         <>
           <ShareQrCode link={buildRecipeLink(recipe.id)} recipeName={recipe.name} />
-          <Button
-            title={SHARING_TEXT.done}
-            flavour="ocean"
-            onPress={onClose}
-            fullWidth
-            testID="share-qr-done"
-          />
+          <Button title={SHARING_TEXT.done} onPress={onClose} fullWidth testID="share-qr-done" />
         </>
       ) : (
         <View style={stylesStatic.options}>
@@ -79,8 +73,6 @@ type ShareOptionProps = {
 
 function ShareOption({ icon, label, hint, onPress, testID }: ShareOptionProps) {
   const styles = useThemedStyles(createStyles);
-  // Ocean, like the Share button: everything about sharing has one colour.
-  const ocean = useFlavour('ocean');
   return (
     <Pressable
       onPress={onPress}
@@ -90,8 +82,8 @@ function ShareOption({ icon, label, hint, onPress, testID }: ShareOptionProps) {
       testID={testID}
       style={({ pressed }) => [styles.option, pressed && styles.pressed]}
     >
-      <View style={[styles.iconCircle, { backgroundColor: ocean.soft }]}>
-        <Icon name={icon} size={20} flavour="ocean" />
+      <View style={styles.iconCircle}>
+        <Icon name={icon} size={20} color="primary" />
       </View>
       <View style={styles.text}>
         <AppText variant="bodyStrong">{label}</AppText>
@@ -125,6 +117,7 @@ const createStyles = (colors: ColorTokens) =>
       borderRadius: radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: colors.primarySoft,
     },
     text: { flex: 1, gap: spacing.xxs },
   });

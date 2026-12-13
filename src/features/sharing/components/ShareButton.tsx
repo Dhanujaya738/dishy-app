@@ -26,8 +26,6 @@ export function ShareButton({ recipe }: ShareButtonProps) {
       <Button
         title={SHARING_TEXT.share}
         icon="share-2"
-        // Ocean, not the sunset of "Save" next to it: two different actions, two colours.
-        flavour="ocean"
         onPress={() => setSheetOpen(true)}
         accessibilityLabel={SHARING_TEXT.shareRecipe(recipe.name)}
         fullWidth
