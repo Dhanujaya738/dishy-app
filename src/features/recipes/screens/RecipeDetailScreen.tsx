@@ -40,6 +40,8 @@ import { recipePhotoCredit, recipePhotoUrl } from '../utils/recipePhoto';
 
 /** How far the dark fade reaches below the status bar, past the back button. */
 const TOP_SCRIM_EXTRA = 96;
+/** The bar that fades in at the top once the photo has scrolled away. */
+const HEADER_HEIGHT = 64;
 
 /** Photo height: a bit taller on tablets, never more than 45% of the screen. */
 function useHeroHeight() {
@@ -145,12 +147,14 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
   });
 
   useEffect(() => {
-    const id = scrollY.addListener(({ value }) => setPhotoGone(value >= photoGoneAt));
+    const id = scrollY.addListener(({ value }) =>
+      setPhotoGone(value >= photoGoneAt - HEADER_HEIGHT - 20),
+    );
     return () => scrollY.removeListener(id);
   }, [scrollY, photoGoneAt]);
 
   const statusBarBackground = scrollY.interpolate({
-    inputRange: [photoGoneAt - 40, photoGoneAt],
+    inputRange: [photoGoneAt - HEADER_HEIGHT - 40, photoGoneAt - HEADER_HEIGHT],
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
@@ -310,10 +314,25 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
       </View>
 
       <Animated.View
+        // Once the photo has scrolled away, a solid header fades in under the
+        // back button and names the recipe, so the list never slides under a
+        // bare status bar.
         pointerEvents="none"
-        style={[styles.statusBarBackground, { height: insets.top, opacity: statusBarBackground }]}
-      />
-      <BackButton onPress={onBack} topInset={insets.top} />
+        style={[
+          styles.header,
+          {
+            height: insets.top + HEADER_HEIGHT,
+            paddingTop: insets.top,
+            opacity: statusBarBackground,
+          },
+        ]}
+      >
+        <AppText variant="subtitle" numberOfLines={1} style={styles.headerTitle}>
+          {recipe.name}
+        </AppText>
+      </Animated.View>
+      {/* Over the photo: a dark circle. On the solid header: a plain arrow. */}
+      <BackButton onPress={onBack} topInset={insets.top} onPhoto={!photoGone} />
     </View>
   );
 }
@@ -374,14 +393,16 @@ type BackButtonProps = {
   /** Floats over the photo in a dark circle so it's visible on any image. */
   floating?: boolean;
   topInset?: number;
+  /** Sits on a photo, so it needs the dark circle behind it. */
+  onPhoto?: boolean;
 };
 
-function BackButton({ onPress, floating = true, topInset = 0 }: BackButtonProps) {
+function BackButton({ onPress, floating = true, topInset = 0, onPhoto = true }: BackButtonProps) {
   return (
     <View style={floating ? [styles.floating, { top: topInset + spacing.sm }] : styles.inline}>
       <IconButton
         icon="arrow-left"
-        variant={floating ? 'scrim' : 'plain'}
+        variant={floating && onPhoto ? 'scrim' : 'plain'}
         accessibilityLabel="Back"
         onPress={onPress}
         testID="recipe-back"
@@ -417,13 +438,19 @@ const createStyles = (colors: ColorTokens) =>
       ...shadows.raised,
     },
     action: { flex: 1 },
-    statusBarBackground: {
+    header: {
       position: 'absolute',
       top: 0,
       left: 0,
       right: 0,
+      justifyContent: 'center',
+      // Room for the back button on the left, balanced on the right.
+      paddingHorizontal: layout.screenGutter + layout.minTouchTarget + spacing.xs,
       backgroundColor: colors.background,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
     },
+    headerTitle: { textAlign: 'center' },
     fill: { width: '100%', height: '100%' },
     // The content sheet slides up over the bottom of the photo.
     sheet: {
