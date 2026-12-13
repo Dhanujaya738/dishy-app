@@ -159,6 +159,11 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
     extrapolate: 'clamp',
   });
 
+  // One accent colour per recipe, taken from its category (ember for beef,
+  // berry for desserts...): the kicker, stat icons, video button and step
+  // numbers all share it, so the page stays calm. Save and Share keep the
+  // brand colours; the ingredient tick stays green because it means "done".
+  const accent = categoryFlavour(recipe.category);
   const photoCredit = recipePhotoCredit(recipe.id);
   const kicker = [recipe.category, recipe.area].filter(Boolean).join(' · ');
   // Category and cuisine are already in the kicker; only the extra tags remain.
@@ -197,11 +202,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
         <View style={styles.sheet}>
           <View style={styles.titleBlock}>
             {kicker ? (
-              <AppText
-                variant="label"
-                flavour={categoryFlavour(recipe.category)}
-                style={styles.kicker}
-              >
+              <AppText variant="label" flavour={accent} style={styles.kicker}>
                 {kicker.toUpperCase()}
               </AppText>
             ) : null}
@@ -219,12 +220,12 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
             >
               <StatTile
                 icon="shopping-bag"
-                flavour="herb"
+                flavour={accent}
                 value={recipe.ingredients.length}
                 label="Ingredients"
               />
-              <StatTile icon="list" flavour="saffron" value={recipe.steps.length} label="Steps" />
-              <StatTile icon="globe" flavour="ocean" value={recipe.area ?? '—'} label="Cuisine" />
+              <StatTile icon="list" flavour={accent} value={recipe.steps.length} label="Steps" />
+              <StatTile icon="globe" flavour={accent} value={recipe.area ?? '—'} label="Cuisine" />
             </View>
             {extraTags.length > 0 ? (
               <View style={styles.tags}>
@@ -240,7 +241,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
               title={RECIPES_TEXT.watchVideo}
               icon="youtube"
               variant="secondary"
-              flavour="ember"
+              flavour={accent}
               onPress={() => {
                 if (recipe.youtubeUrl) {
                   Linking.openURL(recipe.youtubeUrl).catch(() => undefined);
@@ -287,7 +288,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
               </AppText>
               <View style={styles.steps}>
                 {recipe.steps.map((step, index) => (
-                  <StepItem key={index} number={index + 1} text={step} />
+                  <StepItem key={index} number={index + 1} text={step} flavour={accent} />
                 ))}
               </View>
             </View>
@@ -339,11 +340,7 @@ function RecipeContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void 
 
 type StatTileProps = { icon: IconName; flavour: Flavour; value: number | string; label: string };
 
-/**
- * One fact about the recipe: an icon in its own food colour, a big value and
- * a small label. The colours carry on below: green ticks for ingredients,
- * saffron numbers for steps.
- */
+/** One fact about the recipe: an icon in the recipe's accent colour, a big value and a small label. */
 function StatTile({ icon, flavour, value, label }: StatTileProps) {
   const styles = useThemedStyles(createStyles);
   return (
@@ -352,7 +349,13 @@ function StatTile({ icon, flavour, value, label }: StatTileProps) {
         <GradientFill flavour={flavour} />
         <Icon name={icon} size={16} color="onGradient" />
       </View>
-      <AppText variant="heading" numberOfLines={1}>
+      <AppText
+        variant="heading"
+        numberOfLines={1}
+        // Long cuisines ("Malaysian", "Vietnamese") shrink to fit instead of being cut.
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+      >
         {value}
       </AppText>
       <AppText variant="caption" color="textMuted" numberOfLines={1}>

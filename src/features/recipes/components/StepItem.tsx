@@ -3,22 +3,21 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { GradientFill } from '@/components/GradientFill';
-import { radius, spacing } from '@/theme';
+import { radius, spacing, type Flavour } from '@/theme';
 
 type StepItemProps = {
   number: number;
   text: string;
+  /** The recipe's accent colour. */
+  flavour?: Flavour;
 };
 
-/**
- * A numbered step: the number in a saffron circle (the colour of "Steps" on
- * the recipe page), then a short paragraph.
- */
-export function StepItem({ number, text }: StepItemProps) {
+/** A numbered step: the number in a circle of the recipe's accent colour, then a short paragraph. */
+export function StepItem({ number, text, flavour = 'saffron' }: StepItemProps) {
   return (
     <View style={styles.row} accessible accessibilityLabel={`Step ${number}. ${text}`}>
       <View style={styles.number}>
-        <GradientFill flavour="saffron" />
+        <GradientFill flavour={flavour} />
         <AppText variant="label" color="onGradient">
           {number}
         </AppText>

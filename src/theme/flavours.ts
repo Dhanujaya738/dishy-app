@@ -6,12 +6,14 @@ import type { ColorMode } from './ThemeProvider';
  * colour (main buttons such as Sign in and Share, the logo); flavours give
  * each kind of thing its own colour and keep it everywhere:
  *
- *   herb    green   ingredients, vegetarian / vegan / sides
- *   saffron amber   steps, chicken, breakfast, pasta
- *   ocean   teal    cuisine, seafood
+ *   herb    green   vegetarian, vegan, sides, starters
+ *   saffron gold    chicken, breakfast
+ *   ocean   teal    seafood, miscellaneous
  *   berry   rose    desserts, pork
  *   plum    violet  lamb, goat
- *   ember   orange  beef, the cooking video
+ *   ember   red     beef, pasta
+ *
+ * A recipe page takes one flavour, from its category, for all its accents.
  *
  * `from`/`to` are dark enough that white text and icons on the gradient pass
  * WCAG contrast; `text` is the readable colour on the page background in each
@@ -46,7 +48,7 @@ const TEXT: Record<ColorMode, Record<Flavour, string>> = {
     ocean: '#38BDF8',
     berry: '#FB7185',
     plum: '#C084FC',
-    ember: '#FB923C',
+    ember: '#FF7F66',
   },
 };
 
