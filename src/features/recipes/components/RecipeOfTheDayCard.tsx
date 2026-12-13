@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { GradientFill, PhotoFade } from '@/components/GradientFill';
+import { GradientFill, GradientStroke, PhotoFade } from '@/components/GradientFill';
 import { Icon } from '@/components/Icon';
 import { Skeleton } from '@/components/Skeleton';
 import { SmartImage } from '@/components/SmartImage';
@@ -29,7 +29,7 @@ type RecipeOfTheDayCardProps = {
 /** Nearly square: big enough to feel like a magazine cover. */
 const HERO_ASPECT_RATIO = 1.05;
 /** Width of the gradient frame around the card. */
-const FRAME = 2;
+const FRAME = 2.5;
 
 /**
  * The cover story of Home: a big photo with the name in large serif type on a
@@ -53,7 +53,6 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
       testID="recipe-of-the-day"
       style={({ pressed }) => [styles.frame, pressed && styles.pressed]}
     >
-      <GradientFill flavour={flavour} />
       <View style={styles.card}>
         <SmartImage
           uri={recipePhotoUrl(recipe.id, recipe.imageUrl)}
@@ -96,6 +95,7 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
           </View>
         </View>
       </View>
+      <GradientStroke thickness={FRAME} cornerRadius={radius.xl} flavour={flavour} />
     </Pressable>
   );
 }
@@ -111,16 +111,16 @@ export function RecipeOfTheDaySkeleton() {
 
 const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
+    // The shadow lives on the outer view and the clipping on the inner one:
+    // Android draws an elevation shadow badly on a view that also clips.
     frame: {
-      padding: FRAME,
       borderRadius: radius.xl,
-      overflow: 'hidden',
+      backgroundColor: colors.surface,
       ...shadows.raised,
     },
     card: {
-      borderRadius: radius.xl - FRAME,
+      borderRadius: radius.xl,
       overflow: 'hidden',
-      backgroundColor: colors.surface,
     },
     pressed: { opacity: 0.92, transform: [{ scale: 0.985 }] },
     image: { width: '100%', aspectRatio: HERO_ASPECT_RATIO },
@@ -137,9 +137,6 @@ const createStyles = (colors: ColorTokens) =>
       paddingVertical: spacing.xs + 2,
       borderRadius: radius.pill,
       overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: colors.glassBorder,
-      ...shadows.raised,
     },
     badgeText: { letterSpacing: 1.2, fontSize: 12 },
     caption: {

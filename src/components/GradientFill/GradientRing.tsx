@@ -1,15 +1,15 @@
 import React, { type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { radius, useThemedStyles, type ColorTokens, type Flavour } from '@/theme';
+import { radius, type Flavour } from '@/theme';
 
-import { GradientFill } from './GradientFill';
+import { GradientStroke } from './GradientStroke';
 
 type GradientRingProps = {
   children: ReactNode;
   /** Ring thickness. */
   thickness?: number;
-  /** Space between the ring and the content, in the background colour. */
+  /** Space between the ring and the content. */
   gap?: number;
   /** Corner radius of the ring. Round by default. */
   cornerRadius?: number;
@@ -28,22 +28,12 @@ export function GradientRing({
   active = true,
   flavour,
 }: GradientRingProps) {
-  const styles = useThemedStyles(createStyles);
-
   return (
-    <View style={[styles.ring, { padding: thickness, borderRadius: cornerRadius }]}>
-      {active ? <GradientFill flavour={flavour} /> : null}
-      <View
-        style={[styles.gap, { padding: gap, borderRadius: Math.max(cornerRadius - thickness, 0) }]}
-      >
-        {children}
-      </View>
+    <View style={{ padding: thickness + gap, borderRadius: cornerRadius }}>
+      {children}
+      {active ? (
+        <GradientStroke thickness={thickness} cornerRadius={cornerRadius} flavour={flavour} />
+      ) : null}
     </View>
   );
 }
-
-const createStyles = (colors: ColorTokens) =>
-  StyleSheet.create({
-    ring: { overflow: 'hidden' },
-    gap: { overflow: 'hidden', backgroundColor: colors.background },
-  });

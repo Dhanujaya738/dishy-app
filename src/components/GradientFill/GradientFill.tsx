@@ -4,6 +4,23 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { flavourColors, useTheme, type Flavour } from '@/theme';
 
+/** Colour stops of the sunset gradient, or of a food flavour's gradient. */
+export function useGradientStops(flavour?: Flavour): Array<[number, string]> {
+  const { colors, mode } = useTheme();
+  if (flavour) {
+    const tint = flavourColors(flavour, mode);
+    return [
+      [0, tint.from],
+      [1, tint.to],
+    ];
+  }
+  return [
+    [0, colors.gradientStart],
+    [0.5, colors.gradientMiddle],
+    [1, colors.gradientEnd],
+  ];
+}
+
 /**
  * The sunset brand gradient (ember -> raspberry -> violet), or one of the
  * food "flavour" gradients (see theme/flavours.ts), drawn behind its
@@ -12,21 +29,9 @@ import { flavourColors, useTheme, type Flavour } from '@/theme';
  * it fills the whole parent and ignores touches.
  */
 export function GradientFill({ flavour }: { flavour?: Flavour } = {}) {
-  const { colors, mode } = useTheme();
-  const tint = flavour ? flavourColors(flavour, mode) : null;
-  const stops: Array<[number, string]> = tint
-    ? [
-        [0, tint.from],
-        [1, tint.to],
-      ]
-    : [
-        [0, colors.gradientStart],
-        [0.5, colors.gradientMiddle],
-        [1, colors.gradientEnd],
-      ];
+  const stops = useGradientStops(flavour);
   // Every gradient needs its own id, or two buttons on one screen would share one.
   const id = `sunset-${useId().replace(/:/g, '')}`;
-
   return (
     <Svg style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
       <Defs>

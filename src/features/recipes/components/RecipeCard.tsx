@@ -113,8 +113,6 @@ const createStyles = (colors: ColorTokens) =>
       paddingHorizontal: spacing.sm + 2,
       borderRadius: radius.pill,
       overflow: 'hidden',
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.glassBorder,
     },
     favourite: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   });
