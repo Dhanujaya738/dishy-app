@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -12,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
+import { FeatherHeart } from '@/components/Icon';
 import {
   layout,
   radius,
@@ -85,13 +85,7 @@ export function FavouriteButton({
         <BurstDot key={i} progress={burst} angle={(i / BURST_DOTS) * 2 * Math.PI} />
       ))}
       <Animated.View style={heartStyle}>
-        <Ionicons
-          name={saved ? 'heart' : 'heart-outline'}
-          size={iconSize}
-          color={saved ? colors.accent : idleColor}
-          accessible={false}
-          importantForAccessibility="no"
-        />
+        <FeatherHeart size={iconSize} color={saved ? colors.accent : idleColor} filled={saved} />
       </Animated.View>
     </View>
   );

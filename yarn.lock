@@ -2368,22 +2368,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native-vector-icons/ionicons@npm:^14.0.0":
-  version: 14.0.0
-  resolution: "@react-native-vector-icons/ionicons@npm:14.0.0"
-  dependencies:
-    "@react-native-vector-icons/common": ^14.0.0
-  peerDependencies:
-    expo: "*"
-    react: "*"
-    react-native: "*"
-  peerDependenciesMeta:
-    expo:
-      optional: true
-  checksum: edb78d1dd5703cf090f4f5df2d33ccf338ebafb255ea82d4fd6affad766228ea8be4de5e79133d6589014b9e332f920d960b46c8aa7180b9514a86cb175a3cb7
-  languageName: node
-  linkType: hard
-
 "@react-native/asset-utils@npm:0.87.1":
   version: 0.87.1
   resolution: "@react-native/asset-utils@npm:0.87.1"
@@ -4443,7 +4427,6 @@ __metadata:
     "@react-native-community/cli-platform-android": 20.2.0
     "@react-native-community/cli-platform-ios": 20.2.0
     "@react-native-vector-icons/feather": ^14.0.0
-    "@react-native-vector-icons/ionicons": ^14.0.0
     "@react-native/babel-preset": 0.87.1
     "@react-native/eslint-config": 0.87.1
     "@react-native/jest-preset": 0.87.1
