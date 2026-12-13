@@ -16,6 +16,7 @@ AI tools were allowed for this assignment. This file says honestly how I used th
 | Debugging   | Reading build errors, Metro errors and `adb logcat` output, and finding why something worked in Jest but not on my phone.                                    |
 | Design      | Trying out colour themes and layouts and showing them on my phone, then I picked or rejected them.                                                           |
 | Docs        | A first draft of this README, which I checked against the code.                                                                                              |
+| Demo video  | A draft narration script, which I checked against the code and recorded in my own voice; cleaning the audio and lining the screen recordings up with it.     |
 
 I ran every change on my own phone (Redmi Note 12 Pro) and the pre-commit hook (ESLint, Prettier, `tsc`) checked every commit. I did not commit anything I couldn't explain.
 
@@ -35,10 +36,8 @@ I ran every change on my own phone (Redmi Note 12 Pro) and the pre-commit hook (
    - A proposed green for success text looked fine but failed WCAG AA contrast on the light background.
    - My contrast unit test (`theme/__tests__/contrast.test.ts`) caught it, and I darkened the colour until it passed.
 5. **An API that no longer exists.**
-
    - The bottom sheet used `StyleSheet.absoluteFillObject`, which isn't in React Native 0.87's types.
    - The typecheck caught it, and I switched to `StyleSheet.absoluteFill`.
-
 6. **An icon rule the AI broke.**
    - For the filled "saved" heart the AI added Ionicons, because the Feather font only has an outline heart.
    - The brief says Feather icons for **all** icons, so when I went through the requirements one by one I caught it.
@@ -48,9 +47,15 @@ I ran every change on my own phone (Redmi Note 12 Pro) and the pre-commit hook (
    - On my phone the first sign-in after logging out still failed. The second try always worked, so I had it look closer: mobile networks drop idle connections silently and the request hangs on the dead one until it times out.
    - **Fix:** timeouts are retried once too, each try is capped at 8 s, and `api/__tests__/retryOnNetworkError.test.ts` checks both cases and that wrong passwords are not retried.
 8. **Design suggestions I rejected.**
+
    - The sign-in screen went through several versions I didn't like: a headline with a rolling gradient word, one giant "Hungry?" word, and a full-screen photo slideshow. I asked for real screenshots of options side by side and picked the centred layout with the app icon and a calm headline.
    - The first recipe grid put the category tag on top of the title, so tags in the same row sat at different heights. I noticed it on my phone and had it moved to a fixed spot next to the heart.
    - Everything was one pink gradient. I asked for colours with a meaning, which became the food colour palette in `theme/flavours.ts`, and I checked every new colour with the contrast test.
+
+9. **A border that was 2 px off.**
+   - The AI's gradient border was first a gradient behind a slightly smaller, clipped photo. On Android the corners came out thicker than the sides, so it was redrawn as an SVG stroke.
+   - Looking closely on my phone I still saw a thin sliver of the photo outside the right-hand border. Measuring the pixels showed the SVG canvas was sized from the card's measured width, which was rounded down.
+   - **Fix:** the canvas now stretches to the card's exact size (`components/GradientFill/GradientStroke.tsx`), and both edges measure the same.
 
 ## What I learned
 

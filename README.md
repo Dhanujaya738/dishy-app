@@ -11,6 +11,7 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
 
 - **Domain:** Food & Recipes, using [TheMealDB](https://www.themealdb.com/api.php)
 - **Twist:** Share & deep link. Any recipe can be shared as a `dishy://recipe/<id>` link or a QR code, and opening the link takes you straight to that recipe.
+- **Try it:** a ready-to-install Android APK is attached to the [v1.0 release](https://github.com/dhanujaya738/dishy-app/releases). Sign in with the [test login](#test-login).
 
 ---
 
@@ -21,11 +22,11 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
   - When the token expires it is refreshed on its own.
 - **Home:**
   - A greeting with your name, plus a search bar.
-  - A **Recipe of the day** card, hand-picked for its photo, that stays the same all day.
-  - Category chips and a responsive recipe grid: 2 columns on phones, 3 on tablets and in landscape.
+  - A **Recipe of the day** card, hand-picked for its photo, that stays the same all day. In landscape it becomes a wide banner instead of filling the screen.
+  - Round category tiles and a responsive recipe grid: 2 columns on phones, 3 on tablets and in landscape.
 - **Recipe details:**
   - A big photo header and category / area tags.
-  - An ingredient checklist with thumbnails you can tick off, numbered steps, and a "Watch on YouTube" button.
+  - An ingredient checklist with thumbnails you can tick off (ticked rows fade back), numbered steps, and a **Watch video** button that opens YouTube.
   - A **sticky Save + Share bar** at the bottom.
 - **Favourites:**
   - Save with an **animated heart** (Reanimated + haptics), from the grid or from the details screen.
@@ -77,7 +78,7 @@ Where each requirement of the brief is in the code.
 | Feather icons for all icons                                       | `components/Icon/` (the only icon component); no other icon set is installed                                                               |
 | Responsive, touch targets ≥ 48 dp                                 | 2 or 3 grid columns by width, forms capped at 480 dp on tablets, `layout.minTouchTarget = 48`                                              |
 | TypeScript, feature folders, ESLint with no errors                | `tsconfig.json` (strict), `src/features/*`, `yarn lint` with `--max-warnings 0`                                                            |
-| At least 3 meaningful tests                                       | 30 test files, 260+ tests (Jest + React Native Testing Library), plus Maestro flows in `e2e/flows/`                                        |
+| At least 3 meaningful tests                                       | 30 test files, 266 tests (Jest + React Native Testing Library), plus Maestro flows in `e2e/flows/`                                         |
 | AI usage write-up                                                 | [AI_USAGE.md](AI_USAGE.md)                                                                                                                 |
 | Key decisions in my own words                                     | [Key decisions](#key-decisions)                                                                                                            |
 | Twist: share & deep link                                          | [How share & deep link works](#how-share--deep-link-works)                                                                                 |
@@ -121,7 +122,7 @@ The app also has the other two bonus ideas, but I'm only counting one: a Reanima
 - Node 22.11 or newer, and Yarn (the repo uses Yarn 3 through Corepack: run `corepack enable` once)
 - JDK 17 and Android Studio with an Android SDK, following the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment)
 - An Android phone with USB debugging, or an emulator
-- For iOS: macOS with Xcode and CocoaPods
+- For iOS: macOS with Xcode and CocoaPods. The iOS project is set up (including the `dishy://` link scheme), but I built and tested the app on Android only.
 
 No `.env` file or API keys are needed. Both APIs are public, and TheMealDB's free test key `1` is part of its URL.
 
@@ -199,7 +200,7 @@ src/
 ├── navigation/     navigators, typed param lists, deep-link config
 ├── redux/          store, root reducer, root saga, typed hooks
 ├── services/       Keychain and MMKV wrappers
-├── theme/          colour, spacing, typography, radius, shadow tokens; ThemeProvider
+├── theme/          colour, food-colour, spacing, typography, radius, shadow tokens; ThemeProvider
 └── hooks/          shared hooks (reduce motion)
 ```
 
@@ -289,16 +290,24 @@ Five rules I followed on every screen:
 
 ### Testing on a real phone
 
-I used the app on my own phone (Redmi Note 12 Pro) after every feature, and these are the problems I found that way and fixed:
+I used the app on my own phone (Redmi Note 12 Pro) after every feature. These are the problems I found that way, and what I did about them:
 
-| What I noticed                                                                                      | What I changed                                                                                 |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Some recipe photos were blurry (TheMealDB's resized copies and old video stills)                    | Load the original photos, and ship sharp, credited Wikimedia Commons photos for the worst ones |
-| The random recipe of the day sometimes landed on a dull photo                                       | A hand-picked list of 14 cover recipes, one per day                                            |
-| Category tags on the grid sat at different heights when one title was one line and the next was two | The tag moved to a fixed spot, top-left, level with the heart                                  |
-| Signing in right after logging out sometimes failed with "Can't reach the kitchen"                  | A request that can't connect or times out is tried once more on a fresh connection             |
-| The sign-in text was hard to read over the photos                                                   | Photos fade out above the headline, so all text sits on solid colour                           |
-| Everything was the same pink, so nothing stood out                                                  | The food colour palette, with one job per colour                                               |
+| What I noticed                                                                                      | What I changed                                                                                              |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Some recipe photos were blurry (TheMealDB's resized copies and old video stills)                    | Load the original photos, and ship sharp, credited Wikimedia Commons photos for the worst ones              |
+| The random recipe of the day sometimes landed on a dull photo                                       | A hand-picked list of 14 cover recipes, one per day                                                         |
+| Category tags on the grid sat at different heights when one title was one line and the next was two | The tag moved to a fixed spot, top-left, level with the heart                                               |
+| Signing in right after logging out sometimes failed with "Can't reach the kitchen"                  | A request that can't connect or times out is tried once more on a fresh connection                          |
+| The sign-in text was hard to read over the photos                                                   | Photos fade out above the headline, so all text sits on solid colour                                        |
+| Everything was the same pink, so nothing stood out                                                  | The food colour palette, with one job per colour                                                            |
+| The recipe page then used six colours at once and looked busy                                       | One accent colour per recipe, taken from its category                                                       |
+| After the phone had been idle, the app sometimes sat on "Getting things ready…" for almost 20 s     | The saved session opens the app at once and is checked in the background                                    |
+| Lists looked cut off under the status bar when scrolled                                             | A solid strip (and on recipes, a header with the name) fades in behind the status bar                       |
+| The "Removed from Favourites" message covered the tab bar                                           | The tab bar reports its real height, so messages sit just above it                                          |
+| Card borders were uneven in the corners, and 2 px of the cover photo showed past its right border   | Borders are one SVG stroke stretched to the card's exact size                                               |
+| In landscape the recipe-of-the-day photo filled the whole screen                                    | A wide banner shape when the screen is wider than it is tall                                                |
+| Google autofill painted the sign-up fields with a yellow box that looked broken on the dark design  | The autofill highlight is turned off in the Android theme (the filled-in text still shows)                  |
+| With mobile data turned off, I wanted to be sure nothing breaks                                     | Checked: the app still opens signed in, favourites still show, and **Try again** recovers once data is back |
 
 ## Testing
 
