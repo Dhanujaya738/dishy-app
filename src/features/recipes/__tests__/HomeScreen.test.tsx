@@ -65,7 +65,9 @@ describe('HomeScreen', () => {
     await fireEvent(search, 'submitEditing', { nativeEvent: { text: 'zzz' } });
 
     expect(await screen.findByTestId('home-no-results')).toBeTruthy();
-    expect(screen.getByTestId('home-section-title')).toHaveTextContent('Results for "zzz" (0)');
+    expect(screen.getByTestId('home-section-title')).toHaveTextContent('Results for "zzz"', {
+      exact: true,
+    });
 
     await fireEvent.press(screen.getByText('Clear search'));
 

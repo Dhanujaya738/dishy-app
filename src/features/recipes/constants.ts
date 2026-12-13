@@ -12,7 +12,9 @@ export const RECIPES_TEXT = {
   tapToCook: 'Tap to cook',
   popularIn: (category: string) => `Popular in ${category}`,
   recipeCount: (count: number) => (count === 1 ? '1 recipe' : `${count} recipes`),
-  resultsFor: (query: string, count: number) => `Results for "${query}" (${count})`,
+  // No "(0)": the empty state underneath already says nothing was found.
+  resultsFor: (query: string, count: number) =>
+    count > 0 ? `Results for "${query}" (${count})` : `Results for "${query}"`,
   noResultsTitle: 'No recipes found',
   noResultsMessage: (query: string) =>
     `Nothing matches "${query}". Try a simpler word like "chicken" or "cake".`,

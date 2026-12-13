@@ -31,8 +31,11 @@ export const IngredientRow = memo(function IngredientRowInner({
       accessibilityLabel={label}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <SmartImage uri={ingredient.imageUrl} style={styles.thumb} fallbackIconSize={18} />
-      <View style={styles.text}>
+      {/* A ticked row fades back, so what's left to do stands out. */}
+      <View style={checked && styles.faded}>
+        <SmartImage uri={ingredient.imageUrl} style={styles.thumb} fallbackIconSize={18} />
+      </View>
+      <View style={[styles.text, checked && styles.faded]}>
         <AppText
           variant="bodyStrong"
           color={checked ? 'textMuted' : 'text'}
@@ -75,4 +78,5 @@ const createStyles = (colors: ColorTokens) =>
     },
     text: { flex: 1, gap: spacing.xxs },
     done: { textDecorationLine: 'line-through' },
+    faded: { opacity: 0.5 },
   });
