@@ -17,7 +17,6 @@ IN3210 Mobile Application Development · Assignment 2 · Index **234235L**
 ## Features
 
 - **Sign in and sign up** with form validation and clear error messages. The login is real (DummyJSON) and sign-up is simulated.
-  - A **"Use demo account"** button signs in with the public test user in one tap.
   - The login token is kept in the **Keychain / Keystore**, so you stay signed in after a restart.
   - When the token expires it is refreshed on its own.
 - **Home:**
@@ -136,15 +135,15 @@ yarn android        # in a second terminal
 
 For iOS: `cd ios && bundle install && bundle exec pod install && cd ..`, then `yarn ios`.
 
-### Demo account
+### Test login
 
-Tap **Try the demo account** on the sign-in screen, or type the details yourself:
+Dishy signs in against [DummyJSON](https://dummyjson.com/docs/auth). Use its public test user:
 
 | Username | Password     |
 | -------- | ------------ |
 | `emilys` | `emilyspass` |
 
-This is DummyJSON's public test user. Sign-up works too, but DummyJSON doesn't save new users, so sign-up is simulated.
+There is no "demo" button in the app on purpose: a real app doesn't ship a built-in login, so the test details live here for reviewers instead. Sign-up works too, but DummyJSON doesn't save new users, so sign-up is simulated and then asks you to sign in with an existing user.
 
 ### Try the deep link
 
@@ -311,7 +310,7 @@ yarn validate    # typecheck + lint + tests
 - **Unit tests:** link builder/parser, `mapMeal` (including rejecting unsafe links), step splitting, recipe of the day, greeting, zod schemas, error messages, colour contrast, storage wrappers.
 - **Saga tests:** login, sign-up, session restore (including token refresh and offline), favourites load/save per account.
 - **Component and flow tests** (React Native Testing Library with a mocked `fetch`):
-  - Sign-in validation and demo sign-in, Home search and errors ("Try again" reloads all of Home), recipe details, Favourites with Undo, Profile and the log-out sheet.
+  - Sign-in validation and signing in, Home search and errors ("Try again" reloads all of Home), recipe details, Favourites with Undo, Profile and the log-out sheet.
   - The share sheet.
   - Deep links: signed-in, signed-out, cold start and app already open.
 - **End to end:** Maestro flows in `e2e/flows/` for login, favourites and deep links.
