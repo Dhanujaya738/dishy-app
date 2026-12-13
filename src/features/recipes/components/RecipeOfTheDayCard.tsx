@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { GradientFill, GradientStroke, PhotoFade } from '@/components/GradientFill';
@@ -28,6 +28,13 @@ type RecipeOfTheDayCardProps = {
 
 /** Nearly square: big enough to feel like a magazine cover. */
 const HERO_ASPECT_RATIO = 1.05;
+/** On a wide screen (landscape, tablets) a near-square cover would fill the whole screen. */
+const WIDE_ASPECT_RATIO = 2.2;
+
+function useHeroAspectRatio() {
+  const { width, height } = useWindowDimensions();
+  return width > height ? WIDE_ASPECT_RATIO : HERO_ASPECT_RATIO;
+}
 /** Width of the gradient frame around the card. */
 const FRAME = 2.5;
 
@@ -40,6 +47,7 @@ const FRAME = 2.5;
  */
 export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps) {
   const styles = useThemedStyles(createStyles);
+  const aspectRatio = useHeroAspectRatio();
   const details = [recipe.area, recipe.category].filter(Boolean).join(' · ');
   const counts = RECIPES_TEXT.summary(recipe.ingredients.length, recipe.steps.length);
   const flavour = categoryFlavour(recipe.category);
@@ -56,7 +64,7 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
       <View style={styles.card}>
         <SmartImage
           uri={recipePhotoUrl(recipe.id, recipe.imageUrl)}
-          style={styles.image}
+          style={[styles.image, { aspectRatio }]}
           fallbackIconSize={40}
         />
         <PhotoFade edge="bottom" height="72%" strength={0.92} />
@@ -101,9 +109,9 @@ export function RecipeOfTheDayCard({ recipe, onPress }: RecipeOfTheDayCardProps)
 }
 
 export function RecipeOfTheDaySkeleton() {
-  const styles = useThemedStyles(createStyles);
+  const aspectRatio = useHeroAspectRatio();
   return (
-    <View style={styles.skeleton}>
+    <View style={{ aspectRatio }}>
       <Skeleton height="100%" radius={radius.xl} />
     </View>
   );
@@ -123,8 +131,7 @@ const createStyles = (colors: ColorTokens) =>
       overflow: 'hidden',
     },
     pressed: { opacity: 0.92, transform: [{ scale: 0.985 }] },
-    image: { width: '100%', aspectRatio: HERO_ASPECT_RATIO },
-    skeleton: { aspectRatio: HERO_ASPECT_RATIO },
+    image: { width: '100%' },
     // Solid pill in the category colour: bold enough to stand out on any photo.
     badge: {
       position: 'absolute',
